@@ -15,6 +15,7 @@ public class GetUserEventsService
     private IUserRepository _users;
     private ISlotRepository _slots;
     private IStudyEventRepository _events;
+    private IBookingRepository _bookings;
 
     public GetUserEventsService(IUserRepository users, ISlotRepository slots, IStudyEventRepository events)
     {
@@ -30,10 +31,16 @@ public class GetUserEventsService
         var events = await _events.GetByGroupIdAsync(user.GroupId, ct);
 
         var result = new List<ShortEventInfoDto>();
+     
 
         foreach (var e in events)
         {
-            result.Add(e.ToShortEventInfoDto());
+            var owner = await _users.GetByIdAsync(e.OwnerId, ct);
+            var slots = await _slots.GetByEventIdAsync(e.Id, ct);
+            var bookingTasks = slots.Select(slot => _bookings.GetBySlotIdAsync(slot.Id, ct));
+            var bookings = await Task.WhenAll(bookingTasks);
+
+            result.Add(e.ToShortEventInfoDto(owner, user, slots, bookings.SelectMany(c => c)));
         }
 
         return result;
