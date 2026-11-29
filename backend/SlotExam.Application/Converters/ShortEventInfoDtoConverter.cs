@@ -14,7 +14,8 @@ public static class ShortEventInfoDtoConverter
     {
         var description = e.Description;
         var nextSlot = slots.MinBy(slot => slot.StartTime);
-        var isOwnedByUser = slots.Any(slot => slot.)
+        var isOwnedByUser = bookings.Any(booking => booking.OwnerId == user.Id);
+        var freeSlotsCount = slots.Select(slot => slot.CurrentCapacity).Sum();
 
 
         return new ShortEventInfoDto(e.Id,
@@ -23,6 +24,8 @@ public static class ShortEventInfoDtoConverter
             e.Status,
             owner.GetFullName(),
             nextSlot.EndTime,
-            )
+            isOwnedByUser,
+            freeSlotsCount
+            );
     }
 }
