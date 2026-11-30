@@ -1,4 +1,5 @@
-﻿using Domain.Entities;
+﻿using Domain.DomainEvents;
+using Domain.Entities;
 using Domain.ValueTypes;
 
 namespace Domain.Aggregates;
@@ -50,5 +51,17 @@ public class User: AggregateRoot
     public string? GetFullName()
     {
         return FullName != null ? FullName.ToString() : null;
+    }
+
+    public StudyEvent CreateEvent(EventDescription description, Address address, IEnumerable<Guid> attachedGroupIds)
+    {
+        var studyEvent = StudyEvent.CreateEvent(description, Id, address, attachedGroupIds.ToList());
+
+        if (!IsCreator)
+            throw new Exception("Данный пользователь не может создавать мероприятия");
+
+        AddDomainEvent(new StudyEventCreatedEvent(Id, studyEvent.Id, DateTime.UtcNow));
+
+        return studyEvent;
     }
 }
