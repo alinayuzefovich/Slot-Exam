@@ -9,7 +9,7 @@ using Domain.ValueTypes;
 
 namespace Application.Services;
 
-public class EditProfileCommandService(IUserRepository users, IGroupRepository groups)
+public class EditProfileCommandService
 {
     public readonly IUserRepository _users = users;
     public readonly IGroupRepository _groups = groups;

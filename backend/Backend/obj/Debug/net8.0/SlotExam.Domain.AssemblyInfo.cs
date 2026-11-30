@@ -15,6 +15,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
 [assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+208b2e13db9eef9c0df498292d9b542b622146b6")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+eff58999300fc9591e9f521f7099a7c78c80f379")]
 [assembly: System.Reflection.AssemblyProductAttribute("SlotExam.Domain")]
 [assembly: System.Reflection.AssemblyTitleAttribute("SlotExam.Domain")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
