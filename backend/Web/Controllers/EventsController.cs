@@ -1,3 +1,6 @@
+using Application.DTO;
+using Application.Querries;
+using Application.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Web.Controllers;
@@ -6,47 +9,62 @@ namespace Web.Controllers;
 [Route("api/events")]
 public class EventsController : ControllerBase
 {
-    // GET: api/events
+    private readonly GetUserEventsService _userEvents;
+    private readonly GetFullEventInfoService _fullInfo;
+
+    public EventsController(GetUserEventsService userEvents, GetFullEventInfoService fullInfo)
+    {
+        _userEvents = userEvents;
+        _fullInfo = fullInfo;
+    }
+
+    // GET: api/events  (события группы текущего пользователя)
     [HttpGet]
-    public IActionResult GetEvents() => Ok(new List<object>());
+    [ProducesResponseType(typeof(IEnumerable<ShortEventInfoDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetEvents(CancellationToken ct)
+        => Ok(await _userEvents.Handle(new GetUserEventsQuery(this.GetCurrentUserId()), ct));
+
+    // GET: api/events/{id}
+    [HttpGet("{id:guid}")]
+    [ProducesResponseType(typeof(FullEventInfoDto), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetEventById(Guid id, CancellationToken ct)
+        => Ok(await _fullInfo.Handle(new GetFullEventInfoQuery(id), ct));
+
+    // ---- Ниже в Application пока нет сервисов ----
 
     // POST: api/events
     [HttpPost]
-    public IActionResult CreateEvent() => Ok();
-
-    // GET: api/events/{id}
-    [HttpGet("{id:int}")]
-    public IActionResult GetEventById(int id) => Ok();
+    public IActionResult CreateEvent() => this.NotImplementedYet();
 
     // PATCH: api/events/{id}
-    [HttpPatch("{id:int}")]
-    public IActionResult UpdateEvent(int id) => NoContent();
+    [HttpPatch("{id:guid}")]
+    public IActionResult UpdateEvent(Guid id) => this.NotImplementedYet();
 
     // POST: api/events/join
     [HttpPost("join")]
-    public IActionResult JoinEvent([FromBody] string inviteCode) => Ok();
+    public IActionResult JoinEvent([FromBody] string inviteCode) => this.NotImplementedYet();
 
     // POST: api/events/{id}/publish
-    [HttpPost("{id:int}/publish")]
-    public IActionResult PublishEvent(int id) => Ok();
+    [HttpPost("{id:guid}/publish")]
+    public IActionResult PublishEvent(Guid id) => this.NotImplementedYet();
 
     // POST: api/events/{id}/cancel
-    [HttpPost("{id:int}/cancel")]
-    public IActionResult CancelEvent(int id) => NoContent();
+    [HttpPost("{id:guid}/cancel")]
+    public IActionResult CancelEvent(Guid id) => this.NotImplementedYet();
 
     // GET: api/events/{id}/slots
-    [HttpGet("{id:int}/slots")]
-    public IActionResult GetEventSlots(int id) => Ok(new List<object>());
+    [HttpGet("{id:guid}/slots")]
+    public IActionResult GetEventSlots(Guid id) => this.NotImplementedYet();
 
     // POST: api/events/{id}/slots
-    [HttpPost("{id:int}/slots")]
-    public IActionResult AddEventSlots(int id) => Ok();
+    [HttpPost("{id:guid}/slots")]
+    public IActionResult AddEventSlots(Guid id) => this.NotImplementedYet();
 
     // POST: api/events/slots/preview
     [HttpPost("slots/preview")]
-    public IActionResult PreviewSlots() => Ok();
+    public IActionResult PreviewSlots() => this.NotImplementedYet();
 
     // GET: api/events/{id}/bookings
-    [HttpGet("{id:int}/bookings")]
-    public IActionResult GetEventBookings(int id) => Ok(new List<object>());
+    [HttpGet("{id:guid}/bookings")]
+    public IActionResult GetEventBookings(Guid id) => this.NotImplementedYet();
 }

@@ -9,16 +9,10 @@ using Domain.ValueTypes;
 
 namespace Application.Services;
 
-class EditProfileCommandService
+public class EditProfileCommandService(IUserRepository users, IGroupRepository groups)
 {
-    private readonly IUserRepository _users;
-    private readonly IGroupRepository _groups;
-
-    public EditProfileCommandService(IUserRepository users, IGroupRepository groups)
-    {
-        _users = users;
-        _groups = groups;
-    }
+    public readonly IUserRepository _users = users;
+    public readonly IGroupRepository _groups = groups;
 
     public async Task HandleAsync(EditProfileCommand command, CancellationToken ct)
     {

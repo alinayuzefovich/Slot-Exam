@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace Application.Services;
 
-class DeleteBookingService
+public class DeleteBookingService
 {
     private IBookingRepository _bookings;
     private ISlotRepository _slots;
