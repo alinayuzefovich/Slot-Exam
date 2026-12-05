@@ -1,3 +1,7 @@
+using Application.Services;
+using Domain.Repositories;
+using Infrastructure.Repositories;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -6,7 +10,15 @@ builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
-
+builder.Services.AddSingleton<IUserRepository, InMemoryUserRepository>();
+builder.Services.AddScoped<AuthTelegramUserCommandService>();
+builder.Services.AddScoped<EditProfileCommandService>();
+builder.Services.AddScoped<BookSlotCommandService>();
+builder.Services.AddScoped<DeleteBookingService>();
+builder.Services.AddScoped<DeleteSlotService>();
+builder.Services.AddScoped<GetUserEventsService>();
+builder.Services.AddScoped<GetFullEventInfoService>();
+builder.Services.AddScoped<GetUserBookingsService>();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
