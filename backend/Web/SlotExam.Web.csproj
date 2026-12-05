@@ -12,6 +12,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\SlotExam.Application\SlotExam.Application.csproj" />
+    <ProjectReference Include="..\SlotExam.Infrastructure\SlotExam.Infrastructure.csproj" />
+    <ProjectReference Include="..\Backend\SlotExam.Domain.csproj" />
   </ItemGroup>
 
 </Project>
