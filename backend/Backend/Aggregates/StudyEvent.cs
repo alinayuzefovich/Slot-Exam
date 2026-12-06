@@ -54,5 +54,12 @@ public class StudyEvent: AggregateRoot
 
         Status = StudyEventStatus.Active;
     }
+
+    public void CancelEvent()
+    {
+        AddDomainEvent(new StudyEventCancelledEvent(Id, DateTime.UtcNow));
+
+        Status = StudyEventStatus.Cancelled;
+    }
 }
 
