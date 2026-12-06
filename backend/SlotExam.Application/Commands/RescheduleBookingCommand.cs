@@ -4,9 +4,6 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace SlotExam.Application.Commands
-{
-    internal class RescheduleBookingCommand
-    {
-    }
-}
+namespace Application.Commands;
+
+public record RescheduleBookingCommand(Guid oldBookingId, Guid newSlotId);

@@ -47,5 +47,12 @@ public class StudyEvent: AggregateRoot
 
         return slot;
     }
+
+    public void PublishEvent()
+    {
+        AddDomainEvent(new StudyEventPublishedEvent(Id, DateTime.UtcNow));
+
+        Status = StudyEventStatus.Active;
+    }
 }
 
