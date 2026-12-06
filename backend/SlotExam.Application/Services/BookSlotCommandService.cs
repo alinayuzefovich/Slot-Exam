@@ -28,7 +28,7 @@ public class BookSlotCommandService
         _studyEvents = studyEvents;
     }
 
-    public async Task HandleAsync(BookSlotCommand command, CancellationToken ct)
+    public async Task<Guid> HandleAsync(BookSlotCommand command, CancellationToken ct)
     {
         var slot = await _slots.GetByIdAsync(command.SlotId, ct)
             ?? throw new KeyNotFoundException("Слот не найден");
@@ -48,5 +48,7 @@ public class BookSlotCommandService
         var booking = slot.Book(command.UserId);
 
         await _bookings.AddAsync(booking, ct);
+
+        return booking.Id;
     }
 }

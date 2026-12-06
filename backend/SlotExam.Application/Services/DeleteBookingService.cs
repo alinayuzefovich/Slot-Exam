@@ -12,11 +12,13 @@ public class DeleteBookingService
 {
     private IBookingRepository _bookings;
     private ISlotRepository _slots;
+    private IStudyEventRepository _events;
 
-    public DeleteBookingService(IBookingRepository bookings, ISlotRepository slots)
+    public DeleteBookingService(IBookingRepository bookings, ISlotRepository slots, IStudyEventRepository events)
     {
         _slots = slots;
         _bookings = bookings;
+        _events = events;
     }
 
     public async Task Handle(DeleteBookingCommand command, CancellationToken ct)
@@ -25,6 +27,10 @@ public class DeleteBookingService
             ?? throw new ArgumentException($"Нет записа с id {command.bookingId}");
         var slot = await _slots.GetByIdAsync(booking.SlotId, ct)
             ?? throw new Exception();
+        var e = await _events.GetByIdAsync(slot.StudyEventId, ct);
+
+        if ((slot.StartTime - DateTime.UtcNow).TotalHours < e.Description.DeadlineHours)
+            throw new Exception("Нельзя отменить бронь после истечения дедлайна");
 
         slot.CancelBooking();
 
