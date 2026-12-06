@@ -9,6 +9,7 @@ namespace Domain.Repositories;
 
 public interface IStudyEventRepository: IRepository<StudyEvent>
 {
-    Task<IEnumerable<StudyEvent>> GetByGroupIdAsync(Guid groupIds, CancellationToken ct);
+    Task<IEnumerable<StudyEvent>> GetByGroupIdAsync(Guid groupId, CancellationToken ct);
+    Task<IEnumerable<StudyEvent>> GetByOwnerIdAsync(Guid ownerId, CancellationToken ct);
 }
 

@@ -6,7 +6,6 @@ namespace Domain.Aggregates;
 
 public class User: AggregateRoot
 {
-    public Guid UserId { get; }
     public long TelegramId { get; }
     public FullName FullName { get; private set; }
     public Guid GroupId { get; private set; }
@@ -18,7 +17,7 @@ public class User: AggregateRoot
     private User(Guid id, long telegramId, bool isCreator = false, bool isNotificationEnabled = false,
         FullName fullName=null, Guid groupId=default(Guid))
     {
-        UserId = id;
+        Id = id;
         TelegramId = telegramId;
         FullName = fullName;
         GroupId = groupId;
