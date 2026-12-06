@@ -18,6 +18,11 @@ dist/
 .vite/
 
 # IDE and OS
+**/[Bb]in/
+**/[Oo]bj/
+**/.vs/
+*.suo
+*.user
 .idea/
 .DS_Store
 .vscode/
