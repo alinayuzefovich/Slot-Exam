@@ -1,6 +1,7 @@
 ﻿using Application.Converters;
 using Application.DTO;
 using Application.Querries;
+using Domain.Enums;
 using Domain.Repositories;
 using System;
 using System.Collections.Generic;
@@ -35,6 +36,9 @@ public class GetUserEventsService
 
         foreach (var e in events)
         {
+            if (e.Status != StudyEventStatus.Active)
+                continue;
+
             var owner = await _users.GetByIdAsync(e.OwnerId, ct);
             var slots = await _slots.GetByEventIdAsync(e.Id, ct);
             var bookingTasks = slots.Select(slot => _bookings.GetBySlotIdAsync(slot.Id, ct));
