@@ -1,0 +1,188 @@
+[
+  {
+    "name": "Student/Events/List",
+    "id": "52:116",
+    "file": "Student--Events--List.svg",
+    "height": 844
+  },
+  {
+    "name": "Teacher/Events/Empty",
+    "id": "158:242",
+    "file": "Teacher--Events--Empty.svg",
+    "height": 780
+  },
+  {
+    "name": "Teacher/CreateEvent/Step1-Basics",
+    "id": "158:278",
+    "file": "Teacher--CreateEvent--Step1-Basics.svg",
+    "height": 959
+  },
+  {
+    "name": "Teacher/CreateEvent/Step2-Schedule",
+    "id": "158:357",
+    "file": "Teacher--CreateEvent--Step2-Schedule.svg",
+    "height": 1002
+  },
+  {
+    "name": "Teacher/CreateEvent/Step2-Error",
+    "id": "158:459",
+    "file": "Teacher--CreateEvent--Step2-Error.svg",
+    "height": 997
+  },
+  {
+    "name": "Teacher/CreateEvent/Published",
+    "id": "158:553",
+    "file": "Teacher--CreateEvent--Published.svg",
+    "height": 780
+  },
+  {
+    "name": "Teacher/Events/List",
+    "id": "158:587",
+    "file": "Teacher--Events--List.svg",
+    "height": 845
+  },
+  {
+    "name": "Teacher/Event/Records",
+    "id": "158:658",
+    "file": "Teacher--Event--Records.svg",
+    "height": 1579
+  },
+  {
+    "name": "Teacher/Event/Records-Remove-Dialog",
+    "id": "158:856",
+    "file": "Teacher--Event--Records-Remove-Dialog.svg",
+    "height": 1576
+  },
+  {
+    "name": "Teacher/Event/Slots",
+    "id": "158:1047",
+    "file": "Teacher--Event--Slots.svg",
+    "height": 874
+  },
+  {
+    "name": "Teacher/Event/Slots-Delete-Dialog",
+    "id": "158:1184",
+    "file": "Teacher--Event--Slots-Delete-Dialog.svg",
+    "height": 874
+  },
+  {
+    "name": "Auth/Loading",
+    "id": "183:1957",
+    "file": "Auth--Loading.svg",
+    "height": 844
+  },
+  {
+    "name": "Auth/Error-InvalidInitData",
+    "id": "183:1975",
+    "file": "Auth--Error-InvalidInitData.svg",
+    "height": 844
+  },
+  {
+    "name": "Onboarding/Role-Select",
+    "id": "183:1996",
+    "file": "Onboarding--Role-Select.svg",
+    "height": 758
+  },
+  {
+    "name": "Onboarding/Profile-Form",
+    "id": "183:2041",
+    "file": "Onboarding--Profile-Form.svg",
+    "height": 844
+  },
+  {
+    "name": "Student/Booking/Confirm",
+    "id": "183:2480",
+    "file": "Student--Booking--Confirm.svg",
+    "height": 844
+  },
+  {
+    "name": "Student/Booking/Slots",
+    "id": "183:2546",
+    "file": "Student--Booking--Slots.svg",
+    "height": 844
+  },
+  {
+    "name": "Student/Booking/Success",
+    "id": "183:2613",
+    "file": "Student--Booking--Success.svg",
+    "height": 844
+  },
+  {
+    "name": "Student/Booking/Error-SlotFull",
+    "id": "183:2648",
+    "file": "Student--Booking--Error-SlotFull.svg",
+    "height": 844
+  },
+  {
+    "name": "Student/MyBookings/List",
+    "id": "183:2674",
+    "file": "Student--MyBookings--List.svg",
+    "height": 844
+  },
+  {
+    "name": "Student/MyBookings/Cancel-Dialog",
+    "id": "183:2737",
+    "file": "Student--MyBookings--Cancel-Dialog.svg",
+    "height": 844
+  },
+  {
+    "name": "Student/MyBookings/After-Cancel",
+    "id": "183:2777",
+    "file": "Student--MyBookings--After-Cancel.svg",
+    "height": 844
+  },
+  {
+    "name": "Student/Events/Empty",
+    "id": "183:2831",
+    "file": "Student--Events--Empty.svg",
+    "height": 844
+  },
+  {
+    "name": "Student/MyBookings/Empty",
+    "id": "183:2856",
+    "file": "Student--MyBookings--Empty.svg",
+    "height": 844
+  },
+  {
+    "name": "Student/Events/Details",
+    "id": "183:2883",
+    "file": "Student--Events--Details.svg",
+    "height": 834
+  },
+  {
+    "name": "Onboarding/Profile-Form-Error",
+    "id": "183:2990",
+    "file": "Onboarding--Profile-Form-Error.svg",
+    "height": 844
+  },
+  {
+    "name": "Onboarding/Profile-Form-NotificationsOff",
+    "id": "183:3094",
+    "file": "Onboarding--Profile-Form-NotificationsOff.svg",
+    "height": 844
+  },
+  {
+    "name": "Onboarding/Profile-Saved",
+    "id": "183:3193",
+    "file": "Onboarding--Profile-Saved.svg",
+    "height": 844
+  },
+  {
+    "name": "Student/Profile",
+    "id": "183:3238",
+    "file": "Student--Profile.svg",
+    "height": 913
+  },
+  {
+    "name": "Onboarding/Profile-Form-Error,",
+    "id": "198:137",
+    "file": "Onboarding--Profile-Form-Error.svg",
+    "height": 844
+  },
+  {
+    "name": "Onboarding/Profile-Teacher-Form",
+    "id": "216:809",
+    "file": "Onboarding--Profile-Teacher-Form.svg",
+    "height": 844
+  }
+]

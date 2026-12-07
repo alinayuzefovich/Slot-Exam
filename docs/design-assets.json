@@ -1,0 +1,162 @@
+{
+  "source": "SlotExamDesign.fig (local export, 2026-12-07)",
+  "exportedAt": "2026-12-07",
+  "assets": [
+    {
+      "name": "detailCalendar",
+      "node": "183:2905",
+      "path": "frontend/src/assets/design/detailCalendar.svg",
+      "dimensions": "width=\"18\" height=\"18\""
+    },
+    {
+      "name": "location",
+      "node": "183:2915",
+      "path": "frontend/src/assets/design/location.svg",
+      "dimensions": "width=\"20\" height=\"20\""
+    },
+    {
+      "name": "person",
+      "node": "183:2928",
+      "path": "frontend/src/assets/design/person.svg",
+      "dimensions": "width=\"20\" height=\"20\""
+    },
+    {
+      "name": "group",
+      "node": "183:2948",
+      "path": "frontend/src/assets/design/group.svg",
+      "dimensions": "width=\"20\" height=\"20\""
+    },
+    {
+      "name": "bookmarkInactive",
+      "node": "183:3309",
+      "path": "frontend/src/assets/design/bookmarkInactive.svg",
+      "dimensions": "width=\"24\" height=\"24\""
+    },
+    {
+      "name": "listInactive",
+      "node": "183:3304",
+      "path": "frontend/src/assets/design/listInactive.svg",
+      "dimensions": "width=\"24\" height=\"24\""
+    },
+    {
+      "name": "listActive",
+      "node": "183:2064",
+      "path": "frontend/src/assets/design/listActive.svg",
+      "dimensions": "width=\"24\" height=\"24\""
+    },
+    {
+      "name": "organizerCalendar",
+      "node": "158:610",
+      "path": "frontend/src/assets/design/organizerCalendar.svg",
+      "dimensions": "width=\"18\" height=\"18\""
+    },
+    {
+      "name": "participants",
+      "node": "158:616",
+      "path": "frontend/src/assets/design/participants.svg",
+      "dimensions": "width=\"18\" height=\"18\""
+    },
+    {
+      "name": "plusWhite",
+      "node": "158:596",
+      "path": "frontend/src/assets/design/plusWhite.svg",
+      "dimensions": "width=\"20\" height=\"20\""
+    },
+    {
+      "name": "profile",
+      "node": "183:3314",
+      "path": "frontend/src/assets/design/profile.svg",
+      "dimensions": "width=\"24\" height=\"24\""
+    },
+    {
+      "name": "profileInactive",
+      "node": "183:2074",
+      "path": "frontend/src/assets/design/profileInactive.svg",
+      "dimensions": "width=\"24\" height=\"24\""
+    },
+    {
+      "name": "brand",
+      "node": "183:1962",
+      "path": "frontend/src/assets/design/brand.svg",
+      "dimensions": "width=\"48\" height=\"48\""
+    },
+    {
+      "name": "cross",
+      "node": "183:1980",
+      "path": "frontend/src/assets/design/cross.svg",
+      "dimensions": "width=\"40\" height=\"40\""
+    },
+    {
+      "name": "success",
+      "node": "183:2617",
+      "path": "frontend/src/assets/design/success.svg",
+      "dimensions": "width=\"44\" height=\"44\""
+    },
+    {
+      "name": "info",
+      "node": "183:3293",
+      "path": "frontend/src/assets/design/info.svg",
+      "dimensions": "width=\"18\" height=\"18\""
+    },
+    {
+      "name": "check",
+      "node": "158:442",
+      "path": "frontend/src/assets/design/check.svg",
+      "dimensions": "width=\"20\" height=\"20\""
+    },
+    {
+      "name": "plus",
+      "node": "158:446",
+      "path": "frontend/src/assets/design/plus.svg",
+      "dimensions": "width=\"20\" height=\"20\""
+    },
+    {
+      "name": "back",
+      "node": "158:282",
+      "path": "frontend/src/assets/design/back.svg",
+      "dimensions": "width=\"22\" height=\"22\""
+    },
+    {
+      "name": "trash",
+      "node": "158:1085",
+      "path": "frontend/src/assets/design/trash.svg",
+      "dimensions": "width=\"18\" height=\"18\""
+    },
+    {
+      "name": "copy",
+      "node": "158:573",
+      "path": "frontend/src/assets/design/copy.svg",
+      "dimensions": "width=\"18\" height=\"18\""
+    },
+    {
+      "name": "share",
+      "node": "158:578",
+      "path": "frontend/src/assets/design/share.svg",
+      "dimensions": "width=\"18\" height=\"18\""
+    },
+    {
+      "name": "shareWhite",
+      "node": "158:852",
+      "path": "frontend/src/assets/design/shareWhite.svg",
+      "dimensions": "width=\"18\" height=\"18\""
+    },
+    {
+      "name": "calendar",
+      "node": "183:2628",
+      "path": "frontend/src/assets/design/calendar.svg",
+      "dimensions": "width=\"18\" height=\"18\""
+    },
+    {
+      "name": "clock",
+      "node": "183:2633",
+      "path": "frontend/src/assets/design/clock.svg",
+      "dimensions": "width=\"18\" height=\"18\""
+    },
+    {
+      "name": "bell",
+      "node": "183:2639",
+      "path": "frontend/src/assets/design/bell.svg",
+      "dimensions": "width=\"18\" height=\"18\""
+    }
+  ]
+}
