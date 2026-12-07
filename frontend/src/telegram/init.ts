@@ -29,8 +29,20 @@ export function initializeTelegram(): TelegramContext {
     // SDK updates these CSS variables when Telegram's theme changes.
     themeParams.mountSync();
     const unbind = themeParams.bindCssVars();
+    const syncAppearance = () => {
+      const root = document.documentElement;
+      if (themeParams.backgroundColor()) {
+        root.dataset.theme = themeParams.isDark() ? "dark" : "light";
+      } else {
+        delete root.dataset.theme;
+      }
+    };
+    syncAppearance();
+    const unsubscribeAppearance = themeParams.state.sub(syncAppearance);
     if (import.meta.hot) {
       import.meta.hot.dispose(() => {
+        unsubscribeAppearance();
+        delete document.documentElement.dataset.theme;
         unbind();
         themeParams.unmount();
       });

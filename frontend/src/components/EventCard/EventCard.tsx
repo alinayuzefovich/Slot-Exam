@@ -1,4 +1,5 @@
-import ChevronIcon from "../../assets/icons/chevron-right.svg?react";
+import { ThemedIcon } from "../ThemedIcon/ThemedIcon";
+import ChevronIcon from "../../assets/icons/chevron-right.svg";
 import Check from "../../assets/icons/booking-check.svg";
 import organizerCalendar from "../../assets/icons/organizerCalendar.svg";
 import participants from "../../assets/icons/participants.svg";
@@ -51,14 +52,14 @@ export function EventCard({
         )}
         <strong>{event.title}</strong>
         <span className="muted row">
-          <img src={organizer ? organizerCalendar : Calendar} alt="" />
+          <ThemedIcon src={organizer ? organizerCalendar : Calendar} alt="" />
           {organizer
             ? `${event.group} · ${event.dateLabel}`
             : `${event.dateLabel} · ${event.group}`}
         </span>
         {organizer ? (
           <span className="row organizer-count">
-            <img src={participants} alt="" />
+            <ThemedIcon src={participants} alt="" />
             Записано {slots.reduce((n, s) => n + s.booked, 0)} из{" "}
             {slots.reduce((n, s) => n + s.capacity, 0)}
           </span>
@@ -67,12 +68,12 @@ export function EventCard({
             className={styles.status}
             data-tone={mySlot ? "mine" : hasFreePlace ? "free" : "full"}
           >
-            {mySlot && <img src={Check} alt="" />}
+            {mySlot && <ThemedIcon src={Check} alt="" />}
             {status}
           </span>
         )}
       </span>
-      <ChevronIcon aria-hidden="true" focusable="false" />
+      <ThemedIcon src={ChevronIcon} tone="muted" />
     </button>
   );
 }

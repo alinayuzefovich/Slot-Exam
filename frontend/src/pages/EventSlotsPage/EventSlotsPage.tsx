@@ -1,3 +1,4 @@
+import { ThemedIcon } from "../../components/ThemedIcon/ThemedIcon";
 import { demoNow } from "../../state/store";
 import FullIcon from "../../assets/icons/slot-full.svg";
 import InfoIcon from "../../assets/icons/slot-info.svg";
@@ -48,7 +49,7 @@ export function EventSlotsPage({
         </div>
 
         <div className={styles.notice}>
-          <img src={InfoIcon} alt="" />
+          <ThemedIcon src={InfoIcon} alt="" />
           <p>
             {formatBookingDeadline(event.cancelDeadlineHours)} На мероприятие —
             одна запись.
@@ -105,7 +106,7 @@ export function EventSlotsPage({
                         : `${screen.pill} ${tone}`
                     }
                   >
-                    {full && !mine && <img src={FullIcon} alt="" />}
+                    {full && !mine && <ThemedIcon src={FullIcon} alt="" />}
                     {status}
                   </span>
                 </button>

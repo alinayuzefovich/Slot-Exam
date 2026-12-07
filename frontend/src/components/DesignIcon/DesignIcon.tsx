@@ -1,3 +1,4 @@
+import { ThemedIcon } from "../ThemedIcon/ThemedIcon";
 import plusWhite from "../../assets/icons/plusWhite.svg";
 import profile from "../../assets/icons/profile.svg";
 import profileInactive from "../../assets/icons/profileInactive.svg";
@@ -30,6 +31,6 @@ const assets = {
 };
 export function DesignIcon({ name }: { name: keyof typeof assets }) {
   return (
-    <img className="design-icon" src={assets[name]} alt="" aria-hidden="true" />
+    <ThemedIcon className="design-icon" src={assets[name]} alt="" aria-hidden="true" />
   );
 }

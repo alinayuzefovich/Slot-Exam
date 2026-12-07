@@ -1,3 +1,4 @@
+import { ThemedIcon } from "../../components/ThemedIcon/ThemedIcon";
 import { useState } from "react";
 import type { Profile } from "../../state/store";
 import calendar from "../../assets/icons/welcome-calendar.svg";
@@ -11,7 +12,7 @@ export function Welcome({ onContinue }: { onContinue: () => void }) {
     <div className="welcome">
       <div className="welcome-body">
         <div className="brand">
-          <img src={calendar} alt="" />
+          <ThemedIcon src={calendar} alt="" />
         </div>
         <div>
           <h1>SlotExam</h1>
@@ -21,7 +22,7 @@ export function Welcome({ onContinue }: { onContinue: () => void }) {
           </p>
         </div>
         <div className="surface row">
-          <img src={lock} alt="" />
+          <ThemedIcon src={lock} alt="" />
           <p>
             В Telegram вход выполняется без пароля. Здесь можно попробовать все
             сценарии на учебных данных.
@@ -30,7 +31,7 @@ export function Welcome({ onContinue }: { onContinue: () => void }) {
       </div>
       <div className="welcome-footer">
         <button className="primary-button telegram" onClick={onContinue}>
-          <img src={plane} alt="" />
+          <ThemedIcon src={plane} alt="" />
           Попробовать демоверсию
         </button>
         <p className="muted">Данные сохраняются только в этом браузере</p>

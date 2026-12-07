@@ -4,30 +4,9 @@
 
 :root {
   color: var(--color-text-primary);
-  background: #ffffff;
+  background: var(--color-bg-canvas);
+  --hint: var(--color-text-secondary);
 }
-
-/*
------------------------------------------------
-needs resolving
------------------------------------------------
-*/
-:root {
-  --hint: var(--tg-theme-hint-color, #626b7b);
-  --fallback-border: #dce1e9;
-}
-
-/*
-@media (prefers-color-scheme: dark) {
-  :root {
-    --fallback-bg: #171b24;
-    --fallback-surface: #222836;
-    --fallback-text: #f1f3f8;
-    --fallback-hint: #aeb8cb;
-    --fallback-border: #485166;
-  }
-}
-*/
 
 * {
   box-sizing: border-box;
@@ -123,7 +102,7 @@ p {
   background: var(--color-accent-primary);
 }
 .secondary-button {
-  color: var(--text);
+  color: var(--color-accent-soft-text);
   background: var(--color-bg-page);
 }
 .error {
