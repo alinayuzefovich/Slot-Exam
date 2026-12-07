@@ -1,0 +1,28 @@
+.tag {
+  align-self: flex-start;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+}
+
+.exam {
+  background: var(--color-error-bg);
+  color: var(--color-error-text);
+}
+
+.colloquium {
+  background: var(--color-accent-colloquium);
+  color: var(--color-accent-colloquium-text);
+}
+
+.lab {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-soft-text);
+}
+
+.test {
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
+}

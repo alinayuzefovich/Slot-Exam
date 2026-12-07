@@ -1,0 +1,39 @@
+import BellIcon from "../../assets/design/bell.svg";
+import CalendarIcon from "../../assets/design/calendar.svg";
+import ClockIcon from "../../assets/design/clock.svg";
+import { formatDayHeading, formatTimeRange } from "../../lib/formatDateTime";
+import type { Event } from "../../types/event";
+import type { Slot } from "../../types/slot";
+import styles from "./BookingSummary.module.css";
+
+type Props = {
+  event: Event;
+  slot: Slot;
+  confirmed?: boolean;
+};
+
+export function BookingSummary({ event, slot, confirmed = false }: Props) {
+  return (
+    <div
+      className={`${styles.summary} ${confirmed ? styles.confirmed : styles.preview}`}
+    >
+      <strong className={styles.title}>{event.title}</strong>
+      <div className={styles.row}>
+        <img className={styles.scheduleIcon} src={CalendarIcon} alt="" />
+        {formatDayHeading(slot.startAt)}
+      </div>
+      <div className={styles.row}>
+        <img className={styles.scheduleIcon} src={ClockIcon} alt="" />
+        {formatTimeRange(slot.startAt, slot.endAt)}
+      </div>
+      {confirmed ? (
+        <div className={`${styles.row} ${styles.reminder}`}>
+          <img src={BellIcon} alt="" />
+          Уведомления в деморежиме не отправляются.
+        </div>
+      ) : (
+        <div className={styles.location}>{event.location}</div>
+      )}
+    </div>
+  );
+}

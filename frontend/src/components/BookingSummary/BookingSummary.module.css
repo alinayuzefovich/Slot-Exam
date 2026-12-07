@@ -1,0 +1,52 @@
+.summary {
+  display: grid;
+  border-radius: 14px;
+  font-size: 15px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+
+.preview {
+  gap: 9.5px;
+  padding: 14px;
+  background: var(--color-bg-page);
+}
+
+.confirmed {
+  gap: 11.5px;
+  padding: 16px;
+  background: var(--color-bg-card);
+}
+
+.confirmed .title {
+  font-size: 17px;
+  line-height: 22px;
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.row img {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.scheduleIcon {
+  display: block;
+}
+
+.location {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  line-height: 18px;
+}
+
+.reminder {
+  padding-top: 11.5px;
+  border-top: 1px solid var(--color-bg-page);
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
