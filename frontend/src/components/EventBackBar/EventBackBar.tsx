@@ -1,4 +1,4 @@
-import BackIcon from "../../assets/figma/ea2975c6-e375-475d-aae4-79b7064f3d0c.svg";
+import BackIcon from "../../assets/icons/back-event.svg";
 import styles from "../../styles/event-screen.module.css";
 
 export function EventBackBar({

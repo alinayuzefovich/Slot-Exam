@@ -70,8 +70,5 @@ npm run dev
 
 Реализованы 31 экран/состояние: профиль, запись и перенос, история, создание расписания, публикация и управление. Данные пока сохраняются в браузере; серверная интеграция и доставка уведомлений не подключены.
 
-- [Реализация и покрытие](docs/IMPLEMENTATION.md)
-- [Сравнение с макетом](docs/screenshots/figma-2026-12-07/index.html)
-- [Проверки](docs/verification.txt)
 
 Vercel: Root Directory `frontend`, Framework Vite, Build Command `npm run build`, Output Directory `dist`.

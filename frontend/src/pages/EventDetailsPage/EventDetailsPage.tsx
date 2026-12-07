@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import CalendarIcon from "../../assets/design/detailCalendar.svg";
-import GroupIcon from "../../assets/design/group.svg";
-import LocationIcon from "../../assets/design/location.svg";
-import PersonIcon from "../../assets/design/person.svg";
+import CalendarIcon from "../../assets/icons/detailCalendar.svg";
+import GroupIcon from "../../assets/icons/group.svg";
+import LocationIcon from "../../assets/icons/location.svg";
+import PersonIcon from "../../assets/icons/person.svg";
 import { EventBackBar } from "../../components/EventBackBar/EventBackBar";
 import { EventKindTag } from "../../components/EventKindTag/EventKindTag";
 import {

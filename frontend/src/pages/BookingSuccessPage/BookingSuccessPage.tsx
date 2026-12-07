@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import DoneIcon from "../../assets/design/success.svg";
+import DoneIcon from "../../assets/icons/success.svg";
 import { BookingSummary } from "../../components/BookingSummary/BookingSummary";
 import type { Event } from "../../types/event";
 import type { Slot } from "../../types/slot";

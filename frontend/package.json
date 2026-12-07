@@ -9,8 +9,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "node --experimental-strip-types --test tests/domain.test.ts",
-    "test:e2e": "playwright test",
-    "verify:design": "node --experimental-strip-types scripts/verify-design.mjs"
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@telegram-apps/sdk": "^3.11.8",

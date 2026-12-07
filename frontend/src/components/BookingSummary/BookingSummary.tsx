@@ -1,6 +1,6 @@
-import BellIcon from "../../assets/design/bell.svg";
-import CalendarIcon from "../../assets/design/calendar.svg";
-import ClockIcon from "../../assets/design/clock.svg";
+import BellIcon from "../../assets/icons/bell.svg";
+import CalendarIcon from "../../assets/icons/calendar.svg";
+import ClockIcon from "../../assets/icons/clock.svg";
 import { formatDayHeading, formatTimeRange } from "../../lib/formatDateTime";
 import type { Event } from "../../types/event";
 import type { Slot } from "../../types/slot";

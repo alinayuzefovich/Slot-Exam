@@ -1,8 +1,8 @@
-import ChevronIcon from "../../assets/figma/cd2ecb47-85b6-4860-80a9-7b551b851052.svg?react";
-import Check from "../../assets/figma/937a084e-dfec-493a-b489-4b801b2eb264.svg";
-import organizerCalendar from "../../assets/design/organizerCalendar.svg";
-import participants from "../../assets/design/participants.svg";
-import Calendar from "../../assets/figma/d6a6f25e-7fc8-40e7-af03-b03f259d17fb.svg";
+import ChevronIcon from "../../assets/icons/chevron-right.svg?react";
+import Check from "../../assets/icons/booking-check.svg";
+import organizerCalendar from "../../assets/icons/organizerCalendar.svg";
+import participants from "../../assets/icons/participants.svg";
+import Calendar from "../../assets/icons/event-date.svg";
 import { formatTimeRange } from "../../lib/formatDateTime";
 import type { Event } from "../../types/event";
 import type { Slot } from "../../types/slot";

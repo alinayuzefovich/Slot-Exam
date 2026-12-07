@@ -2,7 +2,7 @@ import { EventKindTag } from "../../components/EventKindTag/EventKindTag";
 import { DesignIcon } from "../../components/DesignIcon/DesignIcon";
 import { canModify, demoNow, type Data, type Booking } from "../../state/store";
 import { formatDate, formatTimeRange } from "../../lib/formatDateTime";
-import bookmarkEmpty from "../../assets/figma/60e643dc-422f-4ded-9379-643e12656f95.svg";
+import bookmarkEmpty from "../../assets/icons/bookmark-empty.svg";
 export function MyBookings({
   data,
   message,

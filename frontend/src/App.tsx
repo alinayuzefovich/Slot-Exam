@@ -26,11 +26,11 @@ import {
   type Data,
 } from "./state/store";
 import { formatDate, formatTimeRange } from "./lib/formatDateTime";
-import listInactive from "./assets/design/listInactive.svg";
-import bookmarkInactive from "./assets/design/bookmarkInactive.svg";
-import listIcon from "./assets/design/listActive.svg";
-import bookmarkIcon from "./assets/figma/21c9664c-49b1-4782-875b-91b038a7ffb9.svg";
-import calendarEmpty from "./assets/figma/0e5609d6-e21d-470a-9bb7-026f1f96febb.svg";
+import listInactive from "./assets/icons/listInactive.svg";
+import bookmarkInactive from "./assets/icons/bookmarkInactive.svg";
+import listIcon from "./assets/icons/listActive.svg";
+import bookmarkIcon from "./assets/icons/bookmark-active.svg";
+import calendarEmpty from "./assets/icons/calendar-empty.svg";
 import "./styles/application.css";
 import "./styles/design.css";
 type Route = {

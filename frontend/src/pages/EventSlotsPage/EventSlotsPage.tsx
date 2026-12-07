@@ -1,6 +1,6 @@
 import { demoNow } from "../../state/store";
-import FullIcon from "../../assets/figma/f1e0748e-8894-4f4d-bd27-d9762242c404.svg";
-import InfoIcon from "../../assets/figma/c602862a-beea-4692-88fa-93845d282d2b.svg";
+import FullIcon from "../../assets/icons/slot-full.svg";
+import InfoIcon from "../../assets/icons/slot-info.svg";
 import { EventBackBar } from "../../components/EventBackBar/EventBackBar";
 import { EventKindTag } from "../../components/EventKindTag/EventKindTag";
 import { formatBookingDeadline } from "../../lib/bookingDeadline";

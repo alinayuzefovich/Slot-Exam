@@ -1,8 +1,8 @@
 import { useState } from "react";
 import type { Profile } from "../../state/store";
-import calendar from "../../assets/figma/3742a7d5-8073-4177-8c67-58e929dcc448.svg";
-import lock from "../../assets/figma/aa4a814f-e6ea-4fb0-8028-d7efa1985d5f.svg";
-import plane from "../../assets/figma/d9d58d60-89ee-44e4-a45b-446ea3d70df6.svg";
+import calendar from "../../assets/icons/welcome-calendar.svg";
+import lock from "../../assets/icons/lock.svg";
+import plane from "../../assets/icons/telegram.svg";
 import { DesignIcon } from "../../components/DesignIcon/DesignIcon";
 import { Modal } from "../../components/Modal/Modal";
 
