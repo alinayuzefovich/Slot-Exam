@@ -56,3 +56,19 @@ docker compose down -v
 - [ ] Миграции Alembic
 - [ ] Автоматические проверки GitHub Actions
 - [ ] Деплой бэкенда
+
+
+## Интерфейс SlotExam
+
+Полный интерфейс студента и организатора по макету Figma находится в [`frontend/`](frontend/README.md). Нужен Node.js 24 или новее:
+
+```sh
+cd frontend
+npm ci
+npm run dev
+```
+
+Реализованы 31 экран/состояние: профиль, запись и перенос, история, создание расписания, публикация и управление. Данные пока сохраняются в браузере; серверная интеграция и доставка уведомлений не подключены.
+
+
+Vercel: Root Directory `frontend`, Framework Vite, Build Command `npm run build`, Output Directory `dist`.

@@ -1,29 +1,63 @@
 .card {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   gap: 12px;
   width: 100%;
   padding: 16px;
-  border: 1px solid var(--fallback-border);
+  border: 0;
   border-radius: 14px;
-  background: var(--bg);
-  color: var(--text);
+  background: var(--color-bg-card);
+  color: var(--color-text-primary);
   text-align: left;
+  align-items: center;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
 }
 
 .card:hover {
-  border-color: var(--accent);
-}
-
-.tag {
-  align-self: flex-start;
-  padding: 4px 8px;
-  border-radius: 6px;
-  background: var(--surface);
-  font-size: 12px;
+  border-color: var(--color-accent-primary);
 }
 
 .status {
   font-size: 14px;
   font-weight: 600;
+}
+
+.content strong {
+  font-size: 17px;
+  line-height: 22px;
+}
+.status {
+  align-self: flex-start;
+  border-radius: 999px;
+  padding: 4px 10px;
+  background: var(--color-success-bg);
+  color: var(--color-success-text);
+  font-size: 13px;
+  line-height: 18px;
+}
+.card > svg {
+  flex-shrink: 0;
+}
+
+.status[data-tone="full"] {
+  background: var(--color-bg-page);
+  color: var(--color-text-secondary);
+}
+.status[data-tone="mine"] {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-soft-text);
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }

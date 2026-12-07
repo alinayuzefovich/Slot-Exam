@@ -1,38 +1,50 @@
-import { init, initData, isTMA, miniApp, themeParams } from '@telegram-apps/sdk'
+import {
+  init,
+  initData,
+  isTMA,
+  miniApp,
+  themeParams,
+  type User,
+} from "@telegram-apps/sdk";
 
 // This is client-side display data, not a server-authenticated profile.
 export interface TelegramContext {
-  mode: 'browser' | 'telegram' | 'unavailable'
-  firstName: string | null
+  mode: "browser" | "telegram" | "unavailable";
+  firstName: string | null;
+  userInfo: User | undefined;
 }
 
 export function initializeTelegram(): TelegramContext {
   try {
     if (!isTMA()) {
-      return { mode: 'browser', firstName: null }
+      return { mode: "browser", firstName: null, userInfo: undefined };
     }
 
-    const cleanup = init()
-    if (import.meta.hot) import.meta.hot.dispose(cleanup)
+    const cleanup = init();
+    if (import.meta.hot) import.meta.hot.dispose(cleanup);
 
-    initData.restore()
-    const user = initData.user()
+    initData.restore();
+    const user = initData.user();
 
     // SDK updates these CSS variables when Telegram's theme changes.
-    themeParams.mountSync()
-    const unbind = themeParams.bindCssVars()
+    themeParams.mountSync();
+    const unbind = themeParams.bindCssVars();
     if (import.meta.hot) {
       import.meta.hot.dispose(() => {
-        unbind()
-        themeParams.unmount()
-      })
+        unbind();
+        themeParams.unmount();
+      });
     }
 
-    miniApp.ready.ifAvailable()
-
-    return { mode: 'telegram', firstName: user?.first_name ?? null }
+    miniApp.ready.ifAvailable();
+    return {
+      mode: "telegram",
+      firstName: user?.first_name ?? null,
+      userInfo: user,
+    };
   } catch {
     // An invalid launch must not leave the user with a blank screen.
-    return { mode: 'unavailable', firstName: null }
+    console.error("init fail");
+    return { mode: "unavailable", firstName: null, userInfo: undefined };
   }
 }

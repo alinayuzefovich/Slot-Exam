@@ -27,3 +27,12 @@ dist/
 .DS_Store
 .vscode/
 .vs/
+
+# Local design exports and generated review artifacts
+*.fig
+/docs/design-reference/
+/docs/screenshots/
+/docs/*-assets.json
+/docs/IMPLEMENTATION.md
+/docs/verification.txt
+/frontend/scripts/verify-design.mjs
