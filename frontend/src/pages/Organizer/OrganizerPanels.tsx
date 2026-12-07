@@ -1,0 +1,323 @@
+import { useState } from "react";
+import type { Event } from "../../types/event";
+import {
+  assertOwner,
+  countedSlots,
+  generateSlots,
+  type Data,
+  type Day,
+} from "../../state/store";
+export function Settings({
+  data,
+  event,
+  onChange,
+  onCancel,
+}: {
+  data: Data;
+  event: Event;
+  onChange: (d: Data) => void;
+  onCancel: () => void;
+}) {
+  const [form, setForm] = useState(event);
+  const [message, setMessage] = useState("");
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        try {
+          assertOwner(data, event.id);
+          if (![form.title, form.group, form.location].every((x) => x.trim()))
+            throw new Error("Заполните название, группу и место");
+          onChange({
+            ...data,
+            events: data.events.map((x) =>
+              x.id === event.id
+                ? { ...form, title: form.title.trim(), status: x.status }
+                : x,
+            ),
+          });
+          setMessage("Настройки сохранены");
+        } catch (e) {
+          setMessage((e as Error).message);
+        }
+      }}
+    >
+      <label>
+        Название
+        <input
+          required
+          value={form.title}
+          maxLength={180}
+          onChange={(e) => setForm({ ...form, title: e.target.value })}
+        />
+      </label>
+      <label>
+        Группа
+        <input
+          required
+          value={form.group}
+          maxLength={80}
+          onChange={(e) => setForm({ ...form, group: e.target.value })}
+        />
+      </label>
+      <label>
+        Аудитория или место
+        <input
+          required
+          value={form.location}
+          maxLength={180}
+          onChange={(e) => setForm({ ...form, location: e.target.value })}
+        />
+      </label>
+      <label>
+        Описание
+        <textarea
+          maxLength={4000}
+          value={form.description}
+          onChange={(e) => setForm({ ...form, description: e.target.value })}
+        />
+      </label>
+      <label>
+        Срок отмены и переноса
+        <select
+          value={form.cancelDeadlineHours ?? ""}
+          onChange={(e) =>
+            setForm({
+              ...form,
+              cancelDeadlineHours:
+                e.target.value === "" ? null : Number(e.target.value),
+            })
+          }
+        >
+          <option value="">Без ограничений</option>
+          {[6, 12, 24, 48].map((h) => (
+            <option value={h} key={h}>
+              За {h} ч
+            </option>
+          ))}
+        </select>
+      </label>
+      <button className="primary-button">Сохранить настройки</button>
+      {message && (
+        <p className="info-panel" role="status">
+          {message}
+        </p>
+      )}
+      <div className="surface danger-zone">
+        <h2>Отмена мероприятия</h2>
+        <p className="muted">
+          Все активные записи будут отменены. История сохранится.
+        </p>
+        <button
+          type="button"
+          className="danger-button"
+          disabled={event.status === "cancelled"}
+          onClick={onCancel}
+        >
+          {event.status === "cancelled"
+            ? "Мероприятие отменено"
+            : "Отменить мероприятие"}
+        </button>
+      </div>
+    </form>
+  );
+}
+export function Helpers({
+  data,
+  eventId,
+  onChange,
+}: {
+  data: Data;
+  eventId: number;
+  onChange: (d: Data) => void;
+}) {
+  const [name, setName] = useState("");
+  const [error, setError] = useState("");
+  const helpers = data.helpers ?? [];
+  return (
+    <>
+      <p className="muted">Помощники мероприятия</p>
+      <p className="info-panel">
+        Учебный список. Доступ в Telegram другим пользователям пока не
+        предоставляется.
+      </p>
+      {helpers
+        .filter((h) => h.eventId === eventId)
+        .map((h) => (
+          <div className="surface row between" key={h.id}>
+            <strong>{h.name}</strong>
+            <button
+              className="text-danger"
+              aria-label={`Удалить помощника ${h.name}`}
+              onClick={() => {
+                assertOwner(data, eventId);
+                onChange({
+                  ...data,
+                  helpers: helpers.filter((x) => x.id !== h.id),
+                });
+              }}
+            >
+              Удалить
+            </button>
+          </div>
+        ))}
+      {!helpers.some((h) => h.eventId === eventId) && (
+        <div className="surface">
+          <h2>Пока нет помощников</h2>
+          <p className="muted">Добавьте того, кто помогает принимать сдачу.</p>
+        </div>
+      )}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          const n = name.trim();
+          if (n.length < 3) {
+            setError("Введите фамилию и имя");
+            return;
+          }
+          if (
+            helpers.some(
+              (h) =>
+                h.eventId === eventId &&
+                h.name.toLocaleLowerCase() === n.toLocaleLowerCase(),
+            )
+          ) {
+            setError("Этот помощник уже в списке");
+            return;
+          }
+          assertOwner(data, eventId);
+          onChange({
+            ...data,
+            helpers: [
+              ...helpers,
+              {
+                id: Math.max(0, ...helpers.map((h) => h.id)) + 1,
+                eventId,
+                name: n,
+              },
+            ],
+          });
+          setName("");
+          setError("");
+        }}
+      >
+        <label>
+          Фамилия и имя помощника
+          <input
+            required
+            maxLength={120}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+        </label>
+        {error && (
+          <p role="alert" className="field-error">
+            {error}
+          </p>
+        )}
+        <button className="primary-button">Добавить помощника</button>
+      </form>
+    </>
+  );
+}
+export function SlotAdder({
+  data,
+  eventId,
+  onChange,
+}: {
+  data: Data;
+  eventId: number;
+  onChange: (d: Data) => void;
+}) {
+  const [day, setDay] = useState<Day>({
+    date: "2026-11-25",
+    start: "14:00",
+    end: "15:00",
+    duration: 15,
+    gap: 5,
+    capacity: 3,
+  });
+  const [message, setMessage] = useState("");
+  return (
+    <details className="surface">
+      <summary>Добавить слоты</summary>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          try {
+            assertOwner(data, eventId);
+            const slots = generateSlots(
+              [day],
+              eventId,
+              Math.max(0, ...data.slots.map((s) => s.id)) + 1,
+            );
+            if (
+              slots.some((s) =>
+                countedSlots(data).some(
+                  (x) =>
+                    x.eventId === eventId &&
+                    Date.parse(x.startAt) < Date.parse(s.endAt) &&
+                    Date.parse(x.endAt) > Date.parse(s.startAt),
+                ),
+              )
+            )
+              throw new Error("Окно пересекается с существующими слотами");
+            onChange({ ...data, slots: [...data.slots, ...slots] });
+            setMessage(`Добавлено слотов: ${slots.length}`);
+          } catch (e) {
+            setMessage((e as Error).message);
+          }
+        }}
+      >
+        <label>
+          Дата дополнительных слотов
+          <input
+            type="date"
+            required
+            value={day.date}
+            onChange={(e) => setDay({ ...day, date: e.target.value })}
+          />
+        </label>
+        <div className="name-grid">
+          <label>
+            С начала
+            <input
+              type="time"
+              required
+              value={day.start}
+              onChange={(e) => setDay({ ...day, start: e.target.value })}
+            />
+          </label>
+          <label>
+            До
+            <input
+              type="time"
+              required
+              value={day.end}
+              onChange={(e) => setDay({ ...day, end: e.target.value })}
+            />
+          </label>
+        </div>
+        <label>
+          Мест в дополнительном слоте
+          <input
+            type="number"
+            min={1}
+            max={100}
+            value={day.capacity}
+            onChange={(e) =>
+              setDay({ ...day, capacity: Number(e.target.value) })
+            }
+          />
+        </label>
+        <p className="muted">Слоты по 15 минут с интервалом 5 минут.</p>
+        <button className="primary-button">Добавить в расписание</button>
+        {message && (
+          <p className="info-panel" role="status">
+            {message}
+          </p>
+        )}
+      </form>
+    </details>
+  );
+}
