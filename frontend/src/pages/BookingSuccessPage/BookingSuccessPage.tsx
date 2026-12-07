@@ -1,3 +1,4 @@
+import { ThemedIcon } from "../../components/ThemedIcon/ThemedIcon";
 import { useEffect, useRef } from "react";
 import DoneIcon from "../../assets/icons/success.svg";
 import { BookingSummary } from "../../components/BookingSummary/BookingSummary";
@@ -29,7 +30,7 @@ export function BookingSuccessPage({
     <section className={styles.page}>
       <div className={styles.content}>
         <div className={styles.badge}>
-          <img src={DoneIcon} alt="" />
+          <ThemedIcon src={DoneIcon} alt="" />
         </div>
         <div className={styles.heading}>
           <h1 ref={headingRef} tabIndex={-1}>

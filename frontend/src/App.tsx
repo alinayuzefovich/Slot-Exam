@@ -1,3 +1,4 @@
+import { ThemedIcon } from "./components/ThemedIcon/ThemedIcon";
 import { useEffect, useRef, useState } from "react";
 import { initData } from "@telegram-apps/sdk";
 import type { TelegramContext } from "./telegram/init";
@@ -239,7 +240,7 @@ export default function App({ telegram }: { telegram: TelegramContext }) {
             <p className="muted">Всё, к чему вам дали доступ по ссылке</p>
             <div className="empty-state">
               <div className="empty-icon">
-                <img src={calendarEmpty} alt="" />
+                <ThemedIcon src={calendarEmpty} alt="" />
               </div>
               <h2>Пока нет мероприятий</h2>
               <p>Откройте ссылку-приглашение от преподавателя или старосты.</p>
@@ -565,7 +566,7 @@ export default function App({ telegram }: { telegram: TelegramContext }) {
         {!shown.length ? (
           <div className="empty-state">
             <div className="empty-icon">
-              <img src={calendarEmpty} alt="" />
+              <ThemedIcon src={calendarEmpty} alt="" />
             </div>
             <h2>Пока нет мероприятий</h2>
             <p>
@@ -614,7 +615,7 @@ export default function App({ telegram }: { telegram: TelegramContext }) {
             }
             onClick={() => navigate({ page: owner ? "organizer" : "events" })}
           >
-            <img
+            <ThemedIcon
               src={
                 ["events", "organizer"].includes(route.page)
                   ? listIcon
@@ -629,7 +630,7 @@ export default function App({ telegram }: { telegram: TelegramContext }) {
               aria-current={route.page === "bookings" ? "page" : undefined}
               onClick={() => navigate({ page: "bookings" })}
             >
-              <img
+              <ThemedIcon
                 src={
                   route.page === "bookings" ? bookmarkIcon : bookmarkInactive
                 }

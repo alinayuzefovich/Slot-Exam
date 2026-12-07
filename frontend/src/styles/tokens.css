@@ -1,39 +1,183 @@
+/* Telegram values take precedence; missing values use a complete light/dark palette. */
 :root {
-  /* fonts */
+  color-scheme: light;
   --font-family-base: "Segoe UI", "Roboto", sans-serif;
   --font-family-empty: "Roboto", sans-serif;
+  --fallback-canvas: #e7e8ec;
+  --fallback-page: #f1f1f4;
+  --fallback-card: #ffffff;
+  --fallback-field: #ffffff;
+  --fallback-text: #111214;
+  --fallback-secondary: #5b6166;
+  --fallback-button: #1a6fb5;
+  --fallback-button-text: #ffffff;
+  --fallback-soft: #e3effa;
+  --fallback-soft-text: #14578f;
+  --fallback-colloquium: #c2afff;
+  --fallback-colloquium-text: #6700cf;
+  --fallback-success: #e6f4ea;
+  --fallback-success-text: #1b6e2f;
+  --fallback-warning: #fff1d0;
+  --fallback-warning-text: #7a4f00;
+  --fallback-error: #fce8e6;
+  --fallback-error-text: #a5231b;
+  --fallback-danger-button: #a5231b;
+  --fallback-danger-button-text: #ffffff;
+  --fallback-neutral: #ecedf0;
+  --fallback-neutral-text: #44494f;
+  --fallback-border: #dce1e9;
+  --fallback-field-border: #f1f1f4;
+  --fallback-separator: #f1f1f4;
+  --fallback-placeholder: #90979f;
+  --fallback-switch-off: #f1f1f4;
+  --fallback-switch-border: #d5d8df;
+  --fallback-knob: #ffffff;
+  --fallback-handle: #b6bbc0;
+  --fallback-progress: #e9ebee;
+  --fallback-brand: #1a6fb5;
+  --fallback-telegram: #2aabee;
+  --fallback-backdrop: rgb(0 0 0 / 40%);
+  --fallback-shadow: 0 4px 20px #0001;
+  --icon-original-visibility: visible;
+  --icon-tint-visibility: hidden;
 
-  /* background */
-  --color-bg-page: var(--tg-theme-secondary-bg-color, #f1f1f4);
-  --color-bg-card: var(--tg-theme-section-bg-color, #ffffff);
+  --color-bg-canvas: var(--fallback-canvas);
+  --color-bg-page: var(--tg-theme-secondary-bg-color, var(--fallback-page));
+  --color-bg-card: var(
+    --tg-theme-section-bg-color,
+    var(--tg-theme-bg-color, var(--fallback-card))
+  );
+  --color-bg-field: var(--fallback-field);
+  --color-text-primary: var(--tg-theme-text-color, var(--fallback-text));
+  --color-text-secondary: var(
+    --tg-theme-subtitle-text-color,
+    var(--tg-theme-hint-color, var(--fallback-secondary))
+  );
+  --color-accent-primary: var(--tg-theme-button-color, var(--fallback-button));
+  --color-accent-soft: var(--fallback-soft);
+  --color-accent-soft-text: var(
+    --tg-theme-accent-text-color,
+    var(--fallback-soft-text)
+  );
+  --color-accent-colloquium: var(--fallback-colloquium);
+  --color-accent-colloquium-text: var(--fallback-colloquium-text);
+  --color-success-bg: var(--fallback-success);
+  --color-success-text: var(--fallback-success-text);
+  --color-warning-bg: var(--fallback-warning);
+  --color-warning-text: var(--fallback-warning-text);
+  --color-error-bg: var(--fallback-error);
+  --color-error-text: var(
+    --tg-theme-destructive-text-color,
+    var(--fallback-error-text)
+  );
+  --color-danger-button: var(--fallback-danger-button);
+  --color-danger-button-text: var(--fallback-danger-button-text);
+  --color-neutral-bg: var(--fallback-neutral);
+  --color-neutral-text: var(--fallback-neutral-text);
+  --color-button-text: var(
+    --tg-theme-button-text-color,
+    var(--fallback-button-text)
+  );
+  --color-border: var(--fallback-border);
+  --color-field-border: var(--fallback-field-border);
+  --color-separator: var(
+    --tg-theme-section-separator-color,
+    var(--fallback-separator)
+  );
+  --color-placeholder: var(--fallback-placeholder);
+  --color-switch-off: var(--fallback-switch-off);
+  --color-switch-border: var(--fallback-switch-border);
+  --color-control-knob: var(--fallback-knob);
+  --color-handle: var(--fallback-handle);
+  --color-progress-track: var(--fallback-progress);
+  --color-brand-bg: var(--fallback-brand);
+  --color-telegram-bg: var(--fallback-telegram);
+  --color-backdrop: var(--fallback-backdrop);
+  --shadow-floating: var(--fallback-shadow);
+}
 
-  /* text */
-  --color-text-primary: var(--tg-theme-text-color, #111214);
-  --color-text-secondary: var(--tg-theme-subtitle-text-color, #5b6166);
+/* Explicit Telegram appearance wins over the operating system. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --fallback-canvas: #0b1017;
+  --fallback-page: #10151e;
+  --fallback-card: #1a2230;
+  --fallback-field: #151d2a;
+  --fallback-text: #e6edf7;
+  --fallback-secondary: #a6b4c8;
+  --fallback-button: #86b2fa;
+  --fallback-button-text: #0d1a2e;
+  --fallback-soft: #20334d;
+  --fallback-soft-text: #bbd5ff;
+  --fallback-colloquium: #352c50;
+  --fallback-colloquium-text: #d6c3ff;
+  --fallback-success: #1b362e;
+  --fallback-success-text: #90ddb4;
+  --fallback-warning: #3d321e;
+  --fallback-warning-text: #f0cf89;
+  --fallback-error: #3d262d;
+  --fallback-error-text: #ffadb6;
+  --fallback-danger-button: #b53d50;
+  --fallback-danger-button-text: #ffffff;
+  --fallback-neutral: #293343;
+  --fallback-neutral-text: #bfcbdb;
+  --fallback-border: #5b708b;
+  --fallback-field-border: #5b708b;
+  --fallback-separator: #2c394c;
+  --fallback-placeholder: #a7b4c7;
+  --fallback-switch-off: #33445e;
+  --fallback-switch-border: #5b708b;
+  --fallback-knob: #dde7f5;
+  --fallback-handle: #62718a;
+  --fallback-progress: #2c394e;
+  --fallback-brand: #234f7d;
+  --fallback-telegram: #65b4e6;
+  --fallback-backdrop: rgb(2 6 12 / 72%);
+  --fallback-shadow: 0 8px 28px #0006;
+  --icon-original-visibility: hidden;
+  --icon-tint-visibility: visible;
+}
 
-  /* accent */
-  --color-accent-primary: var(--tg-theme-button-color, #1a6fb5);
-  --color-accent-soft: #e3effa;
-  --color-accent-soft-text: var(--tg-theme-accent-text-color, #14578f);
-  --color-accent-colloquium: #c2afff;
-  --color-accent-colloquium-text: #6700cf;
-
-  /* success */
-  --color-success-text: #1b6e2f;
-  --color-success-bg: #e6f4ea;
-
-  /* warning */
-  --color-warning-text: #7a4f00;
-  --color-warning-bg: #fff1d0;
-
-  /* error */
-  --color-error-text: var(--tg-theme-destructive-text-color, #a5231b);
-  --color-error-bg: #fce8e6;
-
-  /* neutral */
-  --color-neutral-text: #44494f;
-  --color-neutral-bg: #ecedf0;
-
-  /* button text */
-  --color-button-text: var(--tg-theme-button-text-color, #ffffff);
+/* Browser mode and Telegram launches with no background color use the OS preference. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --fallback-canvas: #0b1017;
+    --fallback-page: #10151e;
+    --fallback-card: #1a2230;
+    --fallback-field: #151d2a;
+    --fallback-text: #e6edf7;
+    --fallback-secondary: #a6b4c8;
+    --fallback-button: #86b2fa;
+    --fallback-button-text: #0d1a2e;
+    --fallback-soft: #20334d;
+    --fallback-soft-text: #bbd5ff;
+    --fallback-colloquium: #352c50;
+    --fallback-colloquium-text: #d6c3ff;
+    --fallback-success: #1b362e;
+    --fallback-success-text: #90ddb4;
+    --fallback-warning: #3d321e;
+    --fallback-warning-text: #f0cf89;
+    --fallback-error: #3d262d;
+    --fallback-error-text: #ffadb6;
+    --fallback-danger-button: #b53d50;
+    --fallback-danger-button-text: #ffffff;
+    --fallback-neutral: #293343;
+    --fallback-neutral-text: #bfcbdb;
+    --fallback-border: #5b708b;
+    --fallback-field-border: #5b708b;
+    --fallback-separator: #2c394c;
+    --fallback-placeholder: #a7b4c7;
+    --fallback-switch-off: #33445e;
+    --fallback-switch-border: #5b708b;
+    --fallback-knob: #dde7f5;
+    --fallback-handle: #62718a;
+    --fallback-progress: #2c394e;
+    --fallback-brand: #234f7d;
+    --fallback-telegram: #65b4e6;
+    --fallback-backdrop: rgb(2 6 12 / 72%);
+    --fallback-shadow: 0 8px 28px #0006;
+    --icon-original-visibility: hidden;
+    --icon-tint-visibility: visible;
+  }
 }

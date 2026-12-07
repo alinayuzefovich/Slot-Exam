@@ -3,9 +3,8 @@
 :root {
   --font-family-base:
     -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", sans-serif;
-  --color-accent-soft-text: #14578f;
   --hint: var(--color-text-secondary);
-  --design-border: #f1f1f4;
+  --design-border: var(--color-field-border);
   --design-page-width: 430px;
 }
 body {
@@ -42,7 +41,7 @@ h1 {
 .screen-footer {
   background: var(--color-bg-card);
   padding: 12px 16px max(20px, env(safe-area-inset-bottom));
-  border-top: 1px solid var(--color-bg-page);
+  border-top: 1px solid var(--color-separator);
 }
 .screen-footer > button {
   margin: 0;
@@ -77,8 +76,8 @@ h1 {
   color: var(--color-error-text);
 }
 .solid-danger {
-  background: var(--color-error-text);
-  color: white;
+  background: var(--color-danger-button);
+  color: var(--color-danger-button-text);
 }
 .neutral-button {
   background: var(--color-bg-page);
@@ -240,10 +239,10 @@ h1 {
 }
 .profile-form input[aria-invalid="true"] {
   border-color: var(--color-error-text);
-  background: var(--color-bg-card);
+  background: var(--color-bg-field);
 }
 .profile-form input[aria-invalid="true"]::placeholder {
-  color: #90979f;
+  color: var(--color-placeholder);
 }
 .profile-form .institution-field {
   padding-bottom: 7px;
@@ -280,8 +279,8 @@ h1 {
   height: 32px;
 }
 .switch[aria-checked="false"] {
-  background: var(--color-bg-page);
-  border: 1px solid #d5d8df;
+  background: var(--color-switch-off);
+  border: 1px solid var(--color-switch-border);
   padding: 2px;
 }
 .profile-notifications .info-panel,
@@ -314,7 +313,7 @@ h1 {
   bottom: calc(155px + env(safe-area-inset-bottom));
   width: min(calc(100% - 32px), 398px);
   z-index: 6;
-  box-shadow: 0 4px 20px #0001;
+  box-shadow: var(--shadow-floating);
   margin: 0;
 }
 .profile-sheet {
@@ -361,7 +360,7 @@ h1 {
   margin: 0 -16px;
   padding: 10px 16px 20px;
   margin-top: auto;
-  border-top: 1px solid var(--color-bg-page);
+  border-top: 1px solid var(--color-separator);
 }
 .profile-sheet .profile-actions button {
   margin: 0;
@@ -430,7 +429,7 @@ h1 {
   width: 26px;
   height: 26px;
   min-height: 26px;
-  border: 4px solid var(--color-bg-page);
+  border: 4px solid var(--color-field-border);
   background: transparent;
   border-radius: 50%;
   padding: 0;
@@ -598,7 +597,7 @@ h1 {
   width: 40px;
   height: 4px;
   border-radius: 2px;
-  background: #b6bbc0;
+  background: var(--color-handle);
   margin: -22px auto 16px;
 }
 /* Organizer creation wizard */
@@ -613,7 +612,7 @@ h1 {
   align-items: center;
   justify-content: space-between;
   background: var(--color-bg-card);
-  border-bottom: 1px solid var(--color-bg-page);
+  border-bottom: 1px solid var(--color-separator);
   padding: 0 8px;
 }
 .wizard-header .back-button {
@@ -638,7 +637,7 @@ h1 {
   gap: 6px;
 }
 .wizard-progress span {
-  background: #e9ebee;
+  background: var(--color-progress-track);
 }
 .creator-page > h1 {
   font-size: 24px;
@@ -847,7 +846,7 @@ h1 {
 .manage-tabs {
   margin: 0;
   gap: 0;
-  border-bottom: 1px solid var(--color-bg-page);
+  border-bottom: 1px solid var(--color-separator);
   background: var(--color-bg-card);
   overflow-x: auto;
 }
@@ -1248,4 +1247,48 @@ h1 {
 }
 main h1:focus {
   outline: none;
+}
+
+/* Monochrome assets inherit semantic colors without editing SVG geometry. */
+.themed-icon {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  vertical-align: middle;
+  line-height: 0;
+}
+.themed-icon > img {
+  display: block;
+  flex-shrink: 0;
+  visibility: var(--icon-original-visibility);
+}
+.themed-icon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: currentColor;
+  -webkit-mask: var(--icon-url) center / contain no-repeat;
+  mask: var(--icon-url) center / contain no-repeat;
+  visibility: var(--icon-tint-visibility);
+}
+.themed-icon[data-tone="accent"],
+.empty-icon {
+  color: var(--color-accent-soft-text);
+}
+.themed-icon[data-tone="muted"] {
+  color: var(--color-text-secondary);
+}
+.brand {
+  color: #ffffff;
+}
+.switch[aria-checked="true"] span {
+  background: var(--color-button-text);
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--color-placeholder);
+}
+.icon-panel > .themed-icon {
+  flex: 0 0 auto;
 }

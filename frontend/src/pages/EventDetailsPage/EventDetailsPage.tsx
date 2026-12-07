@@ -1,3 +1,4 @@
+import { ThemedIcon } from "../../components/ThemedIcon/ThemedIcon";
 import type { ReactNode } from "react";
 import CalendarIcon from "../../assets/icons/detailCalendar.svg";
 import GroupIcon from "../../assets/icons/group.svg";
@@ -34,7 +35,7 @@ function DetailRow({
 }) {
   return (
     <div className={styles.row}>
-      <img src={icon} alt="" />
+      <ThemedIcon tone="accent" src={icon} alt="" />
       <div>
         <div className={styles.label}>{label}</div>
         {children}

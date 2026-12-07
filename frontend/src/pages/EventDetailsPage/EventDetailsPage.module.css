@@ -62,7 +62,7 @@
 
 .footer {
   padding: 12px 16px max(20px, env(safe-area-inset-bottom));
-  border-top: 1px solid var(--color-bg-page);
+  border-top: 1px solid var(--color-separator);
   background: var(--color-bg-card);
 }
 

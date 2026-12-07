@@ -1,3 +1,4 @@
+import { ThemedIcon } from "../ThemedIcon/ThemedIcon";
 import BellIcon from "../../assets/icons/bell.svg";
 import CalendarIcon from "../../assets/icons/calendar.svg";
 import ClockIcon from "../../assets/icons/clock.svg";
@@ -19,16 +20,16 @@ export function BookingSummary({ event, slot, confirmed = false }: Props) {
     >
       <strong className={styles.title}>{event.title}</strong>
       <div className={styles.row}>
-        <img className={styles.scheduleIcon} src={CalendarIcon} alt="" />
+        <ThemedIcon className={styles.scheduleIcon} src={CalendarIcon} alt="" />
         {formatDayHeading(slot.startAt)}
       </div>
       <div className={styles.row}>
-        <img className={styles.scheduleIcon} src={ClockIcon} alt="" />
+        <ThemedIcon className={styles.scheduleIcon} src={ClockIcon} alt="" />
         {formatTimeRange(slot.startAt, slot.endAt)}
       </div>
       {confirmed ? (
         <div className={`${styles.row} ${styles.reminder}`}>
-          <img src={BellIcon} alt="" />
+          <ThemedIcon src={BellIcon} alt="" />
           Уведомления в деморежиме не отправляются.
         </div>
       ) : (

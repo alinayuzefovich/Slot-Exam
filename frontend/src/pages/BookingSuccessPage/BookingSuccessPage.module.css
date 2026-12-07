@@ -22,6 +22,7 @@
   height: 88px;
   border-radius: 50%;
   background: var(--color-success-bg);
+  color: var(--color-success-text);
 }
 
 .heading {

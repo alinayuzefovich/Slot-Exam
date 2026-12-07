@@ -1,3 +1,4 @@
+import { ThemedIcon } from "../../components/ThemedIcon/ThemedIcon";
 import { EventKindTag } from "../../components/EventKindTag/EventKindTag";
 import { DesignIcon } from "../../components/DesignIcon/DesignIcon";
 import { canModify, demoNow, type Data, type Booking } from "../../state/store";
@@ -47,7 +48,7 @@ export function MyBookings({
       {!mine.length ? (
         <div className="empty-state">
           <div className="empty-icon">
-            <img src={bookmarkEmpty} alt="" />
+            <ThemedIcon src={bookmarkEmpty} alt="" />
           </div>
           <h2>У вас пока нет записей</h2>
           <p>
