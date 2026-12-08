@@ -9,6 +9,7 @@ public class AppDbContext : DbContext
 
     public DbSet<User> Users => Set<User>();
     public DbSet<Booking> Bookings => Set<Booking>();
+    public DbSet<Slot> Slots => Set<Slot>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
