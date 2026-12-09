@@ -1,0 +1,26 @@
+﻿using Application.DTO;
+using Domain.Repositories;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Application.Services;
+
+public class GetAllUniversitiesService
+{
+    private IUniversityRepository _universities;
+
+    public GetAllUniversitiesService(IUniversityRepository universities)
+    {
+        _universities = universities;
+    }
+
+    public async Task<IEnumerable<UniversityDto>> Handle(CancellationToken ct)
+    {
+        var universities = await _universities.GetAll(ct);
+
+        return universities.Select(u => new UniversityDto(u.Id, u.Name));
+    }
+}
