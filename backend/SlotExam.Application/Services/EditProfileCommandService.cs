@@ -11,8 +11,14 @@ namespace Application.Services;
 
 public class EditProfileCommandService
 {
-    public readonly IUserRepository _users = users;
-    public readonly IGroupRepository _groups = groups;
+    public readonly IUserRepository _users;
+    public readonly IGroupRepository _groups;
+
+    public EditProfileCommandService(IUserRepository users, IGroupRepository groups)
+    {
+        _groups = groups;
+        _users = users;
+    }
 
     public async Task HandleAsync(EditProfileCommand command, CancellationToken ct)
     {
