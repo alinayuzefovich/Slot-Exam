@@ -30,6 +30,8 @@ public class FullName
         Surname = surname;
     }
 
+    private FullName() { }
+
     public override string ToString()
     {
         return $"{Surname} {Name}";

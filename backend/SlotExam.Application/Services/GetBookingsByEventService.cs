@@ -25,7 +25,7 @@ public class GetBookingsByEventService
     public async Task<IEnumerable<BookingDto>> Handle(GetBookingsByEventQuery query, CancellationToken ct)
     {
         var slots = await _slots.GetByEventIdAsync(query.eventId, ct);
-        var bookingsBySlotId = slots.ToDictionary(slot => slot, slot => _bookings.GetBySlotIdAsync(slot.Id, ct)));
+        var bookingsBySlotId = slots.ToDictionary(slot => slot, slot => _bookings.GetBySlotIdAsync(slot.Id, ct));
         var result = new List<BookingDto>();
 
         foreach (var slot in bookingsBySlotId.Keys)
