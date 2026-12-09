@@ -28,6 +28,8 @@ public class StudyEvent: AggregateRoot
         GroupIds = attachedGroupsIds;
     }
 
+    private StudyEvent() { }
+
     public static StudyEvent CreateEvent(EventDescription description, Guid ownerId, Address address, List<Guid> attachedGroupsIds = null)
     {
         if (attachedGroupsIds != null)

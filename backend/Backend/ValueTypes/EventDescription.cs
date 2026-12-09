@@ -21,4 +21,6 @@ public class EventDescription
         DeadlineHours = deadlineHours;
         Location = location;
     }
+
+    private EventDescription() { }
 }

@@ -20,6 +20,8 @@ public class Location
         ClassRoom = classRoom;
     }
 
+    private Location() { }
+
     public string GetAddress()
     {
         return Address.ToString();

@@ -16,6 +16,8 @@ public class Group: Entity
         Name = name;
     }
 
+    private Group() { }
+
     public static Group CreateGroup(string name)
     {
         return new Group(Guid.NewGuid(), name);

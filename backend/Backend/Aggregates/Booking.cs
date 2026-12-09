@@ -19,6 +19,8 @@ public class Booking: AggregateRoot
         SlotId = slotId;
     }
 
+    private Booking() { }
+
     public static Booking CreateBooking(Guid ownerId, Guid slotId)
     {
         return new Booking(Guid.NewGuid(), ownerId, slotId);

@@ -29,6 +29,8 @@ public class Slot: AggregateRoot
         Location = l;
     }
 
+    private Slot() { }
+
     public static Slot CreateSlot(Guid studyEventId, int capacity, DateTime startTime, DateTime endTime, Location location)
     {
         if (startTime > DateTime.UtcNow)
