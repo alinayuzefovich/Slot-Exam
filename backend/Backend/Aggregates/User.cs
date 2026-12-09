@@ -26,6 +26,8 @@ public class User: AggregateRoot
         IsNotificationsEnabled = isNotificationEnabled;
     }
 
+    private User() { }
+
     public static User CreateUser(long telegramId)
     {
         return new User(Guid.NewGuid(), telegramId);

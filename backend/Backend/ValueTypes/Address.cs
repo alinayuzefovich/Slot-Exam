@@ -17,6 +17,8 @@ public class Address
         HouseNumber = houseNumber;
     }
 
+    private Address() { }
+
     public override string ToString()
     {
         return $"г. {City}, ул. {Street}, д. {HouseNumber}";
