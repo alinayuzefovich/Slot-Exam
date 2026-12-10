@@ -19,7 +19,7 @@ public class GetAllUniversitiesService
 
     public async Task<IEnumerable<UniversityDto>> Handle(CancellationToken ct)
     {
-        var universities = await _universities.GetAll(ct);
+        var universities = await _universities.GetAllAsync(ct);
 
         return universities.Select(u => new UniversityDto(u.Id, u.Name));
     }

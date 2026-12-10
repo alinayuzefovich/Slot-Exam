@@ -6,4 +6,4 @@ using System.Threading.Tasks;
 
 namespace Application.DTO;
 
-public record UserDto(Guid id, long telegramId, string fullName, string groupName, bool needsProfile, bool isNotificationsEnabled);
+public record UserDto(Guid id, long telegramId, string fullName, string groupName, string universityName, bool needsProfile, bool isNotificationsEnabled);

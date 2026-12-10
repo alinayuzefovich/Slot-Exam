@@ -15,32 +15,30 @@ public class StudyEvent: AggregateRoot
     public StudyEventStatus Status { get; private set; }
     public Guid OwnerId { get; }
     public List<Guid> GroupIds { get; }
-    public Address Address { get; }
 
 
-    private StudyEvent(Guid id, EventDescription description, Guid ownerId, Address address, List<Guid> attachedGroupsIds)
+    private StudyEvent(Guid id, EventDescription description, Guid ownerId, List<Guid> attachedGroupsIds)
     {
         Id = id;
         Description = description;
         Status = StudyEventStatus.Draft;
         OwnerId = ownerId;
-        Address = address;
         GroupIds = attachedGroupsIds;
     }
 
     private StudyEvent() { }
 
-    public static StudyEvent CreateEvent(EventDescription description, Guid ownerId, Address address, List<Guid> attachedGroupsIds = null)
+    public static StudyEvent CreateEvent(EventDescription description, Guid ownerId, List<Guid> attachedGroupsIds = null)
     {
         if (attachedGroupsIds != null)
-            return new StudyEvent(Guid.NewGuid(), description, ownerId, address, attachedGroupsIds);
+            return new StudyEvent(Guid.NewGuid(), description, ownerId, attachedGroupsIds);
         else
-            return new StudyEvent(Guid.NewGuid(), description, ownerId, address, new List<Guid>());
+            return new StudyEvent(Guid.NewGuid(), description, ownerId, new List<Guid>());
     }
 
     public Slot AddSlot(int capacity, DateTime startTime, DateTime endTime, string classRoom, List<Guid> attachedGroupsIds)
     {
-        var slot = Slot.CreateSlot(Id, capacity, startTime, endTime, new Location(Address, classRoom));
+        var slot = Slot.CreateSlot(Id, capacity, startTime, endTime, new Location(Description.Address, classRoom));
 
         if (Status == StudyEventStatus.Cancelled)
             throw new Exception("Невозможно добавить слот к отменённому мероприятию");

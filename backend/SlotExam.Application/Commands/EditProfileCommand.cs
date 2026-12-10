@@ -6,5 +6,5 @@ using System.Threading.Tasks;
 
 namespace Application.Commands;
 
-public record EditProfileCommand(Guid userId, string name, string surname, string groupName, bool isNotificationsEnabled);
+public record EditProfileCommand(Guid userId, string name, string surname, string groupName, string universityName, bool isNotificationsEnabled);
 
