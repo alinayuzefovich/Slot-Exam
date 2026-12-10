@@ -20,7 +20,7 @@ public static class FullEventInfoDtoConverter
             description.Title,
             description.Type,
             description.Description,
-            description.Location.GetAddress(),
+            description.Address.ToString(),
             description.DeadlineHours,
             owner.Id,
             owner.GetFullName(),
