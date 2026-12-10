@@ -6,4 +6,5 @@ using System.Threading.Tasks;
 
 namespace Application.Commands;
 
-public record CreateStudyEventCommand(Guid creatorId, EventDescription description, IEnumerable<Guid> attachedGroups);
+public record CreateStudyEventCommand(Guid creatorId, string title, string description, string type, string address, int cancelDeadlineHours,
+    string city, string street, string houseNumber, IEnumerable<Guid> attachedGroups, IEnumerable<CreateSlotCommand> createSlotCommands);

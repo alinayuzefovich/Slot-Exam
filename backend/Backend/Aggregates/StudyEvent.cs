@@ -11,7 +11,7 @@ namespace Domain.Aggregates;
 
 public class StudyEvent: AggregateRoot
 {
-    public EventDescription Description { get; }
+    public EventDescription Description { get; set; }
     public StudyEventStatus Status { get; private set; }
     public Guid OwnerId { get; }
     public List<Guid> GroupIds { get; }
@@ -36,7 +36,7 @@ public class StudyEvent: AggregateRoot
             return new StudyEvent(Guid.NewGuid(), description, ownerId, new List<Guid>());
     }
 
-    public Slot AddSlot(int capacity, DateTime startTime, DateTime endTime, string classRoom, List<Guid> attachedGroupsIds)
+    public Slot AddSlot(int capacity, DateTime startTime, DateTime endTime, string classRoom)
     {
         var slot = Slot.CreateSlot(Id, capacity, startTime, endTime, new Location(Description.Address, classRoom));
 

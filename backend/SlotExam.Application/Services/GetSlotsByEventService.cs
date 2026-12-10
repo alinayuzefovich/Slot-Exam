@@ -20,17 +20,17 @@ public class GetSlotsByEventService
         _bookings = bookings;
     }
 
-    public async Task<IEnumerable<SlotDto>> Handle(GetSlotsByEventQuery query, CancellationToken ct)
+    public async Task<IEnumerable<FullSlotDto>> Handle(GetSlotsByEventQuery query, CancellationToken ct)
     {
         var slots = await _slots.GetByEventIdAsync(query.eventId, ct);
-        var result = new List<SlotDto>();
+        var result = new List<FullSlotDto>();
 
         foreach (var slot in slots)
         {
             var bookings = await _bookings.GetBySlotIdAsync(slot.Id, ct);
             var isSlotBooked = bookings.Any(booking => booking.OwnerId == query.userId);
             
-            result.Add(new SlotDto
+            result.Add(new FullSlotDto
                 (
                     slot.Id,
                     slot.StartTime,

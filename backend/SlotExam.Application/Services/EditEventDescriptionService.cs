@@ -1,0 +1,34 @@
+﻿using Application.Commands;
+using Application.DTO;
+using Domain.Repositories;
+using System;
+using System.Collections.Generic;
+using System.Diagnostics.Metrics;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Application.Services;
+
+public class EditEventDescriptionService
+{
+    private IStudyEventRepository _events;
+
+    public EditEventDescriptionService(IStudyEventRepository events)
+    {
+        _events = events;
+    }
+
+    public async Task Handle(EditEventDescriptionCommand command, CancellationToken ct)
+    {
+        var e = await _events.GetByIdAsync(command.eventId, ct)
+            ?? throw new Exception();
+
+        var newDescription = new EventDescription(command.title, command.descriprion, command.type, 
+            new Address(command.city, command.street, command.houseNumber));
+
+        e.Description = newDescription;
+
+        await _events.UpdateAsync(e, ct);
+    }
+}

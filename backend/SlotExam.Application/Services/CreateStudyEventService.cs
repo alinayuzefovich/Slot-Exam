@@ -14,11 +14,13 @@ public class CreateStudyEventService
 {
     private IStudyEventRepository _events;
     private IUserRepository _users;
+    private ISlotRepository _slots;
 
-    public CreateStudyEventService(IStudyEventRepository events, IUserRepository users)
+    public CreateStudyEventService(IStudyEventRepository events, IUserRepository users, ISlotRepository slots)
     {
         _events = events;
         _users = users;
+        _slots = slots;
     }
 
     public async Task<FullEventInfoDto> Handle(CreateStudyEventCommand command, CancellationToken ct)
@@ -26,7 +28,16 @@ public class CreateStudyEventService
         var owner = await _users.GetByIdAsync(command.creatorId, ct)
             ?? throw new Exception();
 
-        var newEvent = owner.CreateEvent(command.description, command.attachedGroups);
+        var newEvent = owner.CreateEvent(new EventDescription(command.title, command.description, command.type,
+            new Address(command.city, command.street, command.houseNumber)), command.attachedGroups);
+
+        foreach (var slotCommand in command.createSlotCommands)
+        {
+            var newSlot = newEvent.AddSlot(slotCommand.capacity, slotCommand.startTime, slotCommand.endTime, slotCommand.classroom);
+
+            await _slots.AddAsync(newSlot, ct);
+        }
+
         await _events.AddAsync(newEvent, ct);
 
         return newEvent.ToFullEventInfoDto(owner, 0);
