@@ -10,5 +10,6 @@ namespace Domain.Repositories;
 
 public interface IUniversityRepository: IRepository<University>
 {
-    Task<IEnumerable<University>> GetAll(CancellationToken ct);
+    Task<IEnumerable<University>> GetAllAsync(CancellationToken ct);
+    Task<University> GetByNameAsync(string name, CancellationToken ct);
 }

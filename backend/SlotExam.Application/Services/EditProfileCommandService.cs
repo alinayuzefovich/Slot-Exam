@@ -11,13 +11,15 @@ namespace Application.Services;
 
 public class EditProfileCommandService
 {
-    public readonly IUserRepository _users;
-    public readonly IGroupRepository _groups;
+    private readonly IUserRepository _users;
+    private readonly IGroupRepository _groups;
+    private readonly IUniversityRepository _universities;
 
-    public EditProfileCommandService(IUserRepository users, IGroupRepository groups)
+    public EditProfileCommandService(IUserRepository users, IGroupRepository groups, IUniversityRepository universities)
     {
         _groups = groups;
         _users = users;
+        _universities = universities;
     }
 
     public async Task HandleAsync(EditProfileCommand command, CancellationToken ct)
@@ -27,8 +29,16 @@ public class EditProfileCommandService
 
         var fullName = new FullName(command.name, command.surname);
 
-        var group = await _groups.GetByNameAsync(command.groupName, ct)
-            ?? throw new KeyNotFoundException("Такой группы не существует");
+
+        var university = await _universities.GetByNameAsync(command.universityName, ct)
+            ?? throw new KeyNotFoundException($"Университета с названием {command.universityName} нет в базе данных");
+
+        var groups = await _groups.GetByUniversityIdAsync(university.Id, ct);
+        var group = groups.FirstOrDefault(g => g.Name == command.groupName);
+
+        if (group is null)
+            throw new KeyNotFoundException($"Нет группы с названием {command.groupName} в вузе {university.Name}");
+        
 
         user.SetFullName(fullName);
         user.SetGroupId(group.Id);
