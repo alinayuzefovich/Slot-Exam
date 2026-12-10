@@ -12,7 +12,7 @@ public class UniversityConfiguration : IEntityTypeConfiguration<University>
 
         builder.HasKey(u => u.Id);
         builder.Property(u => u.Id).ValueGeneratedNever();
-
+        builder.HasIndex(u => u.Name).IsUnique();
         builder.Property(u => u.Name).IsRequired().HasMaxLength(200);
     }
 }
