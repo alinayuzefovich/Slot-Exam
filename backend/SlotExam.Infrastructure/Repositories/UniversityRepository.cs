@@ -13,8 +13,12 @@ public class UniversityRepository : IUniversityRepository
     public Task<University?> GetByIdAsync(Guid id, CancellationToken ct)
         => _db.Universities.FirstOrDefaultAsync(u => u.Id == id, ct);
 
-    public async Task<IEnumerable<University>> GetAll(CancellationToken ct)
+    public async Task<IEnumerable<University>> GetAllAsync(CancellationToken ct)
         => await _db.Universities.ToListAsync(ct);
+
+    public async Task<University> GetByNameAsync(string name, CancellationToken ct)
+        => await _db.Universities.FirstOrDefaultAsync(u => u.Name == name, ct)
+           ?? throw new KeyNotFoundException($"Университет «{name}» не найден");
 
     public async Task AddAsync(University entity, CancellationToken ct)
     {

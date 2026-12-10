@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Web.Controllers;
 
-public record UpdateProfileRequest(string Name, string Surname, string GroupName, bool NotificationsEnabled);
+public record UpdateProfileRequest(string Name, string Surname, string GroupName, string UniversityName, bool NotificationsEnabled);
 
 [ApiController]
 [Route("api/me")]
@@ -32,7 +32,7 @@ public class UsersController : ControllerBase
     {
         await _editProfile.HandleAsync(
             new EditProfileCommand(this.GetCurrentUserId(), request.Name, request.Surname,
-                request.GroupName, request.NotificationsEnabled),
+                request.GroupName, request.UniversityName, request.NotificationsEnabled),
             ct);
         return NoContent();
     }

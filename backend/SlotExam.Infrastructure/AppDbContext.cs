@@ -13,7 +13,8 @@ public class AppDbContext : DbContext
     public DbSet<Slot> Slots => Set<Slot>();
     public DbSet<University> Universities => Set<University>();
     public DbSet<Group> Groups => Set<Group>();
-
+    public DbSet<StudyEvent> StudyEvents => Set<StudyEvent>();
+    
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
