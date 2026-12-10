@@ -6,4 +6,4 @@ using System.Threading.Tasks;
 
 namespace Application.Commands;
 
-public record CreateStudyEventCommand(Guid creatorId, EventDescription description, Address address, IEnumerable<Guid> attachedGroups);
+public record CreateStudyEventCommand(Guid creatorId, EventDescription description, IEnumerable<Guid> attachedGroups);

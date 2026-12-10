@@ -26,7 +26,7 @@ public class CreateStudyEventService
         var owner = await _users.GetByIdAsync(command.creatorId, ct)
             ?? throw new Exception();
 
-        var newEvent = owner.CreateEvent(command.description, command.address, command.attachedGroups);
+        var newEvent = owner.CreateEvent(command.description, command.attachedGroups);
         await _events.AddAsync(newEvent, ct);
 
         return newEvent.ToFullEventInfoDto(owner, 0);
