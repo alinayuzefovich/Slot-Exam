@@ -17,7 +17,7 @@ public class SlotsController : ControllerBase
         _book = book;
     }
 
-    // PATCH: api/slots/{id}
+    // PATCH: api/slots/{id} (пока нет сервиса)
     [HttpPatch("{id:guid}")]
     public IActionResult UpdateSlot(Guid id) => this.NotImplementedYet();
 
@@ -35,7 +35,7 @@ public class SlotsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status201Created)]
     public async Task<IActionResult> BookSlot(Guid id, CancellationToken ct)
     {
-        await _book.HandleAsync(new BookSlotCommand(this.GetCurrentUserId(), id), ct);
-        return StatusCode(StatusCodes.Status201Created);
+        var bookingId = await _book.HandleAsync(new BookSlotCommand(this.GetCurrentUserId(), id), ct);
+        return StatusCode(StatusCodes.Status201Created, new { bookingId });
     }
 }

@@ -1,4 +1,5 @@
 using Application.Commands;
+using Application.DTO;
 using Application.Querries;
 using Application.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -13,17 +14,23 @@ public class UsersController : ControllerBase
 {
     private readonly EditProfileCommandService _editProfile;
     private readonly GetUserBookingsService _userBookings;
+    private readonly GetUserService _getUser;
+    private readonly GetOwnerEventsService _ownerEvents;
 
-    public UsersController(EditProfileCommandService editProfile, GetUserBookingsService userBookings)
+    public UsersController(EditProfileCommandService editProfile, GetUserBookingsService userBookings,
+        GetUserService getUser, GetOwnerEventsService ownerEvents)
     {
         _editProfile = editProfile;
         _userBookings = userBookings;
+        _getUser = getUser;
+        _ownerEvents = ownerEvents;
     }
 
     // GET: api/me
-    // TODO: в Application нет запроса "получить профиль" (GetUserProfileService)
     [HttpGet]
-    public IActionResult GetMyProfile() => this.NotImplementedYet();
+    [ProducesResponseType(typeof(UserDto), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetMyProfile(CancellationToken ct)
+        => Ok(await _getUser.Handle(new GetUserQuery(this.GetCurrentUserId()), ct));
 
     // PATCH: api/me
     [HttpPatch]
@@ -37,10 +44,11 @@ public class UsersController : ControllerBase
         return NoContent();
     }
 
-    // GET: api/me/events
-    // TODO: мероприятия ОРГАНИЗАТОРА. GetUserEventsService отдаёт события группы (см. GET api/events).
+    // GET: api/me/events (мероприятия организатора)
     [HttpGet("events")]
-    public IActionResult GetMyEvents() => this.NotImplementedYet();
+    [ProducesResponseType(typeof(IEnumerable<ShortEventInfoDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetMyEvents(CancellationToken ct)
+        => Ok(await _ownerEvents.Handle(new GetOwnerEventsQuery(this.GetCurrentUserId()), ct));
 
     // GET: api/me/bookings
     [HttpGet("bookings")]
