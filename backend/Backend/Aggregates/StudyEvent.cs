@@ -11,7 +11,7 @@ namespace Domain.Aggregates;
 
 public class StudyEvent: AggregateRoot
 {
-    public EventDescription Description { get; set; }
+    public EventDescription Description { get; private set; }
     public StudyEventStatus Status { get; private set; }
     public Guid OwnerId { get; }
     public List<Guid> GroupIds { get; }
@@ -47,6 +47,8 @@ public class StudyEvent: AggregateRoot
 
         return slot;
     }
+
+    public void UpdateDescription(EventDescription description) => Description = description;
 
     public void PublishEvent()
     {

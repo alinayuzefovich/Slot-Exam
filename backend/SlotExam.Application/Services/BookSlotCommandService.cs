@@ -36,7 +36,12 @@ public class BookSlotCommandService
         var slots = await _slots.GetByEventIdAsync(slot.StudyEventId, ct);
 
         var bookingTasks = slots.Select(slot => _bookings.GetBySlotIdAsync(slot.Id, ct));
-        var allBookings = await Task.WhenAll(bookingTasks);
+        var allBookings = new List<IEnumerable<Booking>>();
+
+        foreach (var bookingTask in bookingTasks)
+        {
+            allBookings.Add(await bookingTask);
+        }
 
         var hasAlreadyBooked = allBookings.SelectMany(c => c).Any(b => b != null && b.OwnerId == command.UserId);
 

@@ -38,7 +38,10 @@ public class GetOwnerEventsService
         {
             var slots = await _slots.GetByEventIdAsync(e.Id, ct);
             var bookingTasks = slots.Select(slot => _bookings.GetBySlotIdAsync(slot.Id, ct));
-            var bookings = await Task.WhenAll(bookingTasks);
+            var bookings = new List<IEnumerable<Booking>>();
+
+            foreach (var bookingTask in bookingTasks)
+                bookings.Add(await bookingTask);
 
             result.Add(e.ToShortEventInfoDto(owner, owner, slots, bookings.SelectMany(c => c)));
         }

@@ -11,4 +11,5 @@ public interface ISlotRepository: IRepository<Slot>
 {
     Task<IEnumerable<Slot>> GetByIdsAsync(IEnumerable<Guid> ids, CancellationToken ct);
     Task<IEnumerable<Slot>> GetByEventIdAsync(Guid eventId, CancellationToken ct);
+    Task UpdateAsync (Slot slot, CancellationToken ct); 
 }
