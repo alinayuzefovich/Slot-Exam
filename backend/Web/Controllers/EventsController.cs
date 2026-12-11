@@ -1,3 +1,4 @@
+using Application.Commands;
 using Application.DTO;
 using Application.Querries;
 using Application.Services;
@@ -5,24 +6,76 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Web.Controllers;
 
+public record CreateSlotRequest(DateTime StartTime, DateTime EndTime, int Capacity, string Classroom);
+
+public record CreateEventRequest(string Title, string Description, string Type, int CancelDeadlineHours,
+    string City, string Street, string HouseNumber,
+    IEnumerable<Guid> AttachedGroups, IEnumerable<CreateSlotRequest> Slots);
+
+public record EditEventRequest(string Title, string Description, string Type, int CancelDeadlineHours,
+    string City, string Street, string HouseNumber);
+
+public record AddSlotsRequest(IEnumerable<CreateSlotRequest> Slots);
+
 [ApiController]
 [Route("api/events")]
 public class EventsController : ControllerBase
 {
     private readonly GetUserEventsService _userEvents;
     private readonly GetFullEventInfoService _fullInfo;
+    private readonly CreateStudyEventService _create;
+    private readonly EditEventDescriptionService _edit;
+    private readonly PublishEventService _publish;
+    private readonly CancelEventService _cancel;
+    private readonly GetSlotsByEventService _slots;
+    private readonly AddSlotsToEventService _addSlots;
+    private readonly GetBookingsByEventService _eventBookings;
 
-    public EventsController(GetUserEventsService userEvents, GetFullEventInfoService fullInfo)
+    public EventsController(
+        GetUserEventsService userEvents,
+        GetFullEventInfoService fullInfo,
+        CreateStudyEventService create,
+        EditEventDescriptionService edit,
+        PublishEventService publish,
+        CancelEventService cancel,
+        GetSlotsByEventService slots,
+        AddSlotsToEventService addSlots,
+        GetBookingsByEventService eventBookings)
     {
         _userEvents = userEvents;
         _fullInfo = fullInfo;
+        _create = create;
+        _edit = edit;
+        _publish = publish;
+        _cancel = cancel;
+        _slots = slots;
+        _addSlots = addSlots;
+        _eventBookings = eventBookings;
     }
 
-    // GET: api/events  (события группы текущего пользователя)
+    private static IEnumerable<CreateSlotCommand> ToCommands(IEnumerable<CreateSlotRequest>? slots)
+        => (slots ?? Enumerable.Empty<CreateSlotRequest>())
+            .Select(s => new CreateSlotCommand(s.StartTime, s.EndTime, s.Capacity, s.Classroom));
+
+    // GET: api/events (события группы текущего пользователя)
     [HttpGet]
     [ProducesResponseType(typeof(IEnumerable<ShortEventInfoDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetEvents(CancellationToken ct)
         => Ok(await _userEvents.Handle(new GetUserEventsQuery(this.GetCurrentUserId()), ct));
+
+    // POST: api/events
+    [HttpPost]
+    [ProducesResponseType(typeof(FullEventInfoDto), StatusCodes.Status201Created)]
+    public async Task<IActionResult> CreateEvent([FromBody] CreateEventRequest r, CancellationToken ct)
+    {
+        var address = $"{r.City}, {r.Street}, {r.HouseNumber}";
+        var dto = await _create.Handle(new CreateStudyEventCommand(
+            this.GetCurrentUserId(), r.Title, r.Description, r.Type, address, r.CancelDeadlineHours,
+            r.City, r.Street, r.HouseNumber,
+            r.AttachedGroups ?? Enumerable.Empty<Guid>(), ToCommands(r.Slots)), ct);
+
+        return CreatedAtAction(nameof(GetEventById), new { id = dto.id }, dto);
+    }
 
     // GET: api/events/{id}
     [HttpGet("{id:guid}")]
@@ -30,41 +83,56 @@ public class EventsController : ControllerBase
     public async Task<IActionResult> GetEventById(Guid id, CancellationToken ct)
         => Ok(await _fullInfo.Handle(new GetFullEventInfoQuery(id), ct));
 
-    // ---- Ниже в Application пока нет сервисов ----
-
-    // POST: api/events
-    [HttpPost]
-    public IActionResult CreateEvent() => this.NotImplementedYet();
-
     // PATCH: api/events/{id}
     [HttpPatch("{id:guid}")]
-    public IActionResult UpdateEvent(Guid id) => this.NotImplementedYet();
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> UpdateEvent(Guid id, [FromBody] EditEventRequest r, CancellationToken ct)
+    {
+        var address = $"{r.City}, {r.Street}, {r.HouseNumber}";
+        await _edit.Handle(new EditEventDescriptionCommand(
+            id, r.Title, r.Description, r.Type, address, r.CancelDeadlineHours,
+            r.City, r.Street, r.HouseNumber), ct);
+        return NoContent();
+    }
 
-    // POST: api/events/join
-    [HttpPost("join")]
-    public IActionResult JoinEvent([FromBody] string inviteCode) => this.NotImplementedYet();
 
     // POST: api/events/{id}/publish
     [HttpPost("{id:guid}/publish")]
-    public IActionResult PublishEvent(Guid id) => this.NotImplementedYet();
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> PublishEvent(Guid id, CancellationToken ct)
+    {
+        await _publish.Handle(new PublishEventCommand(id), ct);
+        return NoContent();
+    }
 
     // POST: api/events/{id}/cancel
     [HttpPost("{id:guid}/cancel")]
-    public IActionResult CancelEvent(Guid id) => this.NotImplementedYet();
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> CancelEvent(Guid id, CancellationToken ct)
+    {
+        await _cancel.Handle(new CancelEventCommand(id), ct);
+        return NoContent();
+    }
 
     // GET: api/events/{id}/slots
     [HttpGet("{id:guid}/slots")]
-    public IActionResult GetEventSlots(Guid id) => this.NotImplementedYet();
+    [ProducesResponseType(typeof(IEnumerable<FullSlotDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetEventSlots(Guid id, CancellationToken ct)
+        => Ok(await _slots.Handle(new GetSlotsByEventQuery(id, this.GetCurrentUserId()), ct));
 
     // POST: api/events/{id}/slots
     [HttpPost("{id:guid}/slots")]
-    public IActionResult AddEventSlots(Guid id) => this.NotImplementedYet();
-
-    // POST: api/events/slots/preview
-    [HttpPost("slots/preview")]
-    public IActionResult PreviewSlots() => this.NotImplementedYet();
+    [ProducesResponseType(typeof(IEnumerable<ShortSlotDto>), StatusCodes.Status201Created)]
+    public async Task<IActionResult> AddEventSlots(Guid id, [FromBody] AddSlotsRequest r, CancellationToken ct)
+    {
+        var result = await _addSlots.Handle(new AddSlotsToEventCommand(id, ToCommands(r.Slots)), ct);
+        return StatusCode(StatusCodes.Status201Created, result);
+    }
+    
 
     // GET: api/events/{id}/bookings
     [HttpGet("{id:guid}/bookings")]
-    public IActionResult GetEventBookings(Guid id) => this.NotImplementedYet();
+    [ProducesResponseType(typeof(IEnumerable<BookingDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetEventBookings(Guid id, CancellationToken ct)
+        => Ok(await _eventBookings.Handle(new GetBookingsByEventQuery(id), ct));
 }
