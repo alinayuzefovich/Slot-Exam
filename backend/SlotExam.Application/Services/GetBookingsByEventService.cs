@@ -1,4 +1,5 @@
 ﻿using Application.Querries;
+using Domain.Aggregates;
 using Domain.Repositories;
 using System;
 using System.Collections.Generic;
@@ -25,14 +26,14 @@ public class GetBookingsByEventService
     public async Task<IEnumerable<BookingDto>> Handle(GetBookingsByEventQuery query, CancellationToken ct)
     {
         var slots = await _slots.GetByEventIdAsync(query.eventId, ct);
-        var bookingsBySlotId = slots.ToDictionary(slot => slot, slot => _bookings.GetBySlotIdAsync(slot.Id, ct));
+        var bookingsBySlot = slots.ToDictionary(slot => slot, slot => _bookings.GetBySlotIdAsync(slot.Id, ct));
         var result = new List<BookingDto>();
 
-        foreach (var slot in bookingsBySlotId.Keys)
+        foreach (var slot in bookingsBySlot.Keys)
         {
-            var bookings = await Task.WhenAll(bookingsBySlotId[slot]);
+            var bookings = await bookingsBySlot[slot];
 
-            foreach (var booking in bookings.SelectMany(c => c))
+            foreach (var booking in bookings)
                 result.Add(new BookingDto(booking.Id, query.eventId, slot.Id, booking.Status, slot.StartTime, slot.EndTime));
         }
 

@@ -1,6 +1,7 @@
 ﻿using Application.Converters;
 using Application.DTO;
 using Application.Querries;
+using Domain.Aggregates;
 using Domain.Enums;
 using Domain.Repositories;
 using System;
@@ -18,11 +19,12 @@ public class GetUserEventsService
     private IStudyEventRepository _events;
     private IBookingRepository _bookings;
 
-    public GetUserEventsService(IUserRepository users, ISlotRepository slots, IStudyEventRepository events)
+    public GetUserEventsService(IUserRepository users, ISlotRepository slots, IStudyEventRepository events, IBookingRepository bookings)
     {
         _users = users;
         _slots = slots;
         _events = events;
+        _bookings = bookings;
     }
 
     public async Task<IEnumerable<ShortEventInfoDto>> Handle(GetUserEventsQuery query, CancellationToken ct)
@@ -42,7 +44,10 @@ public class GetUserEventsService
             var owner = await _users.GetByIdAsync(e.OwnerId, ct);
             var slots = await _slots.GetByEventIdAsync(e.Id, ct);
             var bookingTasks = slots.Select(slot => _bookings.GetBySlotIdAsync(slot.Id, ct));
-            var bookings = await Task.WhenAll(bookingTasks);
+            var bookings = new List<IEnumerable<Booking>>();
+
+            foreach (var bookingTask in bookingTasks)
+                bookings.Add(await bookingTask);
 
             result.Add(e.ToShortEventInfoDto(owner, user, slots, bookings.SelectMany(c => c)));
         }

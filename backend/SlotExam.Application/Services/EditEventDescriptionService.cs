@@ -27,7 +27,7 @@ public class EditEventDescriptionService
         var newDescription = new EventDescription(command.title, command.descriprion, command.type, 
             new Address(command.city, command.street, command.houseNumber));
 
-        e.Description = newDescription;
+        e.UpdateDescription(newDescription);
 
         await _events.UpdateAsync(e, ct);
     }
