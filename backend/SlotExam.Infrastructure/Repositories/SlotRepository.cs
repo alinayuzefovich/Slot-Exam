@@ -9,7 +9,12 @@ public class SlotRepository : ISlotRepository
     private readonly AppDbContext _db;
 
     public SlotRepository(AppDbContext db) => _db = db;
-
+    
+    public async Task UpdateAsync(Slot slot, CancellationToken ct)
+    {
+        await _db.SaveChangesAsync(ct);
+    }
+    
     public Task<Slot?> GetByIdAsync(Guid id, CancellationToken ct)
         => _db.Slots.FirstOrDefaultAsync(s => s.Id == id, ct);
 
