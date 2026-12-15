@@ -15,6 +15,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SlotExam.Web", "Web\SlotExa
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SlotExam.Infrastructure", "SlotExam.Infrastructure\SlotExam.Infrastructure.csproj", "{F015F48F-F3B2-4EAD-8443-4BBE7858610F}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SlotExam.Tests", "SlotExam.Tests\SlotExam.Tests.csproj", "{37437B76-5C3C-4A51-BA70-6AD99FF1B11E}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -37,6 +39,10 @@ Global
 		{F015F48F-F3B2-4EAD-8443-4BBE7858610F}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{F015F48F-F3B2-4EAD-8443-4BBE7858610F}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{F015F48F-F3B2-4EAD-8443-4BBE7858610F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{37437B76-5C3C-4A51-BA70-6AD99FF1B11E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{37437B76-5C3C-4A51-BA70-6AD99FF1B11E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{37437B76-5C3C-4A51-BA70-6AD99FF1B11E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{37437B76-5C3C-4A51-BA70-6AD99FF1B11E}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
