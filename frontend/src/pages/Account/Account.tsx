@@ -149,7 +149,6 @@ type Props = {
   onBack: () => void;
   onRole?: () => void;
   onOrganizer?: () => void;
-  onJoin?: () => void;
   onWelcome?: () => void;
   onboarding?: boolean;
   telegramId?: number;
@@ -160,7 +159,6 @@ export function Account({
   onBack,
   onRole,
   onOrganizer,
-  onJoin,
   onWelcome,
   onboarding,
   telegramId,
@@ -419,11 +417,6 @@ export function Account({
         <button className="link-button" onClick={onBack}>
           К мероприятиям
         </button>
-        {onJoin && (
-          <button className="secondary-button" onClick={onJoin}>
-            Ввести код приглашения
-          </button>
-        )}
         {onWelcome && (
           <button className="secondary-button" onClick={onWelcome}>
             Вход в демоверсию

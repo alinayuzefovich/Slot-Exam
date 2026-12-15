@@ -77,7 +77,6 @@ export default function App({ telegram }: { telegram: TelegramContext }) {
   const [liveData, setLiveData] = useState<Data>();
   const [loadError, setLoadError] = useState("");
   const [retry, setRetry] = useState(0);
-  const [inviteError, setInviteError] = useState("");
   const [demoData, setData] = useState<Data | undefined>(() => api ? undefined : loadData()),
     [route, setRoute] = useState(() =>
       !api && telegram.mode === "unavailable" && !location.hash
@@ -95,8 +94,6 @@ export default function App({ telegram }: { telegram: TelegramContext }) {
         return true;
       }
     }),
-    [join, setJoin] = useState(false),
-    [code, setCode] = useState(""),
     [notice, setNotice] = useState("");
   const lock = useRef(false);
   const data = (api ? liveData : demoData)!;
@@ -137,7 +134,6 @@ export default function App({ telegram }: { telegram: TelegramContext }) {
             await api.join(pendingInvite, controller.signal);
           } catch (e) {
             if (!(e instanceof ApiError) || ![400, 404].includes(e.status)) throw e;
-            if (!controller.signal.aborted) setInviteError(e.message);
           }
         }
         const snapshot = await loadLiveData(api, controller.signal);
@@ -316,7 +312,7 @@ export default function App({ telegram }: { telegram: TelegramContext }) {
     body = (
       <section className="page">
         <h1>Мероприятие не найдено</h1>
-        <p>{inviteError || "Проверьте код приглашения или вернитесь к списку."}</p>
+        <p>Откройте актуальную ссылку-приглашение или вернитесь к списку.</p>
         <button className="primary-button" onClick={back}>
           К мероприятиям
         </button>
@@ -371,10 +367,6 @@ export default function App({ telegram }: { telegram: TelegramContext }) {
           telegramId={telegram.userInfo?.id}
           onBack={back}
           onRole={api ? undefined : () => navigate({ page: "role" })}
-          onJoin={() => {
-            setJoin(true);
-            setError("");
-          }}
           onWelcome={api ? undefined : () => navigate({ page: "welcome" })}
           onOrganizer={
             owner ? () => navigate({ page: "organizer" }) : undefined
@@ -710,12 +702,6 @@ export default function App({ telegram }: { telegram: TelegramContext }) {
                 ? "Создайте первое: задайте дату, длительность слота и число мест."
                 : "Откройте ссылку-приглашение от преподавателя или старосты, и мероприятие появится здесь."}
             </p>
-            {!organizer && api && (
-              <button className="secondary-button" onClick={() => {
-                setError("");
-                setJoin(true);
-              }}>Ввести код приглашения</button>
-            )}
             {organizer && (
               <button
                 className="primary-button"
@@ -791,49 +777,6 @@ export default function App({ telegram }: { telegram: TelegramContext }) {
             Профиль
           </button>
         </nav>
-      )}
-      {join && (
-        <Modal title="Код приглашения" onClose={() => setJoin(false)}>
-          <form
-            onSubmit={async (e) => {
-              e.preventDefault();
-              if (lock.current) return;
-              setError("");
-              const entered = code.trim().replace(/^event_/, "");
-              try {
-                const id = api
-                  ? (await mutate((api) => api.join(`event_${entered}`))).id
-                  : parseId(entered);
-                if (!api && !data.events.some((event) => event.id === id))
-                  throw new Error("Мероприятие не найдено. Проверьте код.");
-                setJoin(false);
-                setCode("");
-                navigate({ page: "details", eventId: id });
-              } catch (e) {
-                setError((e as Error).message);
-              }
-            }}
-          >
-            <label>
-              Код от преподавателя
-              <input
-                required
-                value={code}
-                onChange={(e) => setCode(e.target.value)}
-                placeholder={api ? undefined : "event_1"}
-              />
-            </label>
-            {error && <p role="alert">{error}</p>}
-            <button className="primary-button" disabled={busy}>Открыть мероприятие</button>
-            <button
-              type="button"
-              className="secondary-button"
-              onClick={() => setJoin(false)}
-            >
-              Назад
-            </button>
-          </form>
-        </Modal>
       )}
     </main>
   );
