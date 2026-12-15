@@ -30,7 +30,7 @@ public class CreateStudyEventService: IReturnService<CreateStudyEventCommand, Fu
             ?? throw new KeyNotFoundException($"Нет пользователся с id {command.creatorId}");
 
         var newEvent = owner.CreateEvent(new EventDescription(command.title, command.description, command.type,
-            new Address(command.city, command.street, command.houseNumber), command.cancelDeadlineHours), command.attachedGroups);
+            new Address(command.city, command.street, command.houseNumber), command.cancelDeadlineHours), command.attachedGroups, command.eventId);
 
         foreach (var slotCommand in command.createSlotCommands)
         {

@@ -91,18 +91,23 @@ def main():
         }
 
     event = {
-        "title": f"Сдача {key}", "description": "", "type": "lab",
+        "title": f"Сдача {key}", "description": "", "type": "lab", "requestId": str(uuid4()),
         "street": "Главный корпус", "groupName": group, "cancelDeadlineHours": 12,
         "slots": [slot(0, "Ауд. 101"), slot(20, "Ауд. 202"), slot(40)],
     }
     request("POST", "/events?publish=true", 409, outsider, event)
     _, created = request("POST", "/events?publish=true", 201, teacher, event)
     assert created["status"] == "Active"
+    assert request("POST", "/events?publish=true", 201, teacher, event)[1]["id"] == created["id"]
+    request("POST", "/events?publish=true", 404, outsider, event)
     assert created["cancelDeadlineHours"] == 12
     path = f'/events/{created["id"]}'
 
     request("GET", path, 404, outsider)
     request("POST", f"{path}/cancel", 404, outsider)
+    settings = {key: value for key, value in event.items() if key != "slots"}
+    request("PATCH", path, 204, teacher, {**settings, "description": "Возьмите зачётную книжку"})
+    assert request("GET", path, 200, teacher)[1]["description"] == "Возьмите зачётную книжку"
     for student in (student_one, student_two):
         request("POST", "/events/join", 200, student, {"inviteCode": f'event_{created["id"]}'})
         request("POST", "/events/join", 200, student, {"inviteCode": f'event_{created["id"]}'})

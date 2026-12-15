@@ -16,7 +16,7 @@ public record CreateEventRequest([Required, StringLength(180)] string Title, [St
     [RegularExpression("lab|colloquium|test|exam")] string Type, [Range(-1, 168)] int CancelDeadlineHours,
     [StringLength(100)] string? City, [Required, StringLength(100)] string Street,
     [StringLength(20)] string? HouseNumber,
-    IEnumerable<Guid>? AttachedGroups, IEnumerable<CreateSlotRequest> Slots, string? GroupName);
+    IEnumerable<Guid>? AttachedGroups, IEnumerable<CreateSlotRequest> Slots, string? GroupName, Guid? RequestId);
 
 public record EditEventRequest([Required, StringLength(180)] string Title, [StringLength(2000)] string? Description,
     [RegularExpression("lab|colloquium|test|exam")] string Type, [Range(-1, 168)] int CancelDeadlineHours,
@@ -106,11 +106,20 @@ public class EventsController : ControllerBase
             throw new ArgumentException("Добавьте от 1 до 1000 слотов");
         ValidateSchedule(slots, []);
         var userId = this.GetCurrentUserId();
-        var dto = await _access.Change(Guid.NewGuid(), async () =>
+        if (r.RequestId == Guid.Empty)
+            throw new ArgumentException("Некорректный идентификатор запроса");
+        var eventId = r.RequestId ?? Guid.NewGuid();
+        var dto = await _access.Change(eventId, async () =>
         {
+            if (await _access.Exists(eventId, ct))
+            {
+                await _access.RequireOwner(eventId, userId, ct);
+                return await _fullInfo.HandleAsync(new GetFullEventInfoQuery(eventId), ct);
+            }
+
             var created = await _create.HandleAsync(new CreateStudyEventCommand(
                 userId, r.Title.Trim(), r.Description ?? "", r.Type, address, r.CancelDeadlineHours,
-                r.City ?? "", r.Street.Trim(), r.HouseNumber ?? "", groups, slots), ct);
+                r.City ?? "", r.Street.Trim(), r.HouseNumber ?? "", groups, slots, eventId), ct);
             if (publish)
                 await _publish.HandleAsync(new PublishEventCommand(created.id), ct);
             return publish ? created with { status = StudyEventStatus.Active } : created;

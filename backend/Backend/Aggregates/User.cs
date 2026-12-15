@@ -55,9 +55,9 @@ public class User: AggregateRoot
         return FullName != null ? FullName.ToString() : null;
     }
 
-    public StudyEvent CreateEvent(EventDescription description, IEnumerable<Guid> attachedGroupIds)
+    public StudyEvent CreateEvent(EventDescription description, IEnumerable<Guid> attachedGroupIds, Guid? eventId = null)
     {
-        var studyEvent = StudyEvent.CreateEvent(description, Id, attachedGroupIds.ToList());
+        var studyEvent = StudyEvent.CreateEvent(description, Id, attachedGroupIds.ToList(), eventId);
 
         if (!IsCreator)
             throw new InvalidOperationException("Нет прав организатора");

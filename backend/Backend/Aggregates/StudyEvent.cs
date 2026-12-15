@@ -28,12 +28,9 @@ public class StudyEvent: AggregateRoot
 
     private StudyEvent() { }
 
-    public static StudyEvent CreateEvent(EventDescription description, Guid ownerId, List<Guid> attachedGroupsIds = null)
+    public static StudyEvent CreateEvent(EventDescription description, Guid ownerId, List<Guid>? attachedGroupsIds = null, Guid? id = null)
     {
-        if (attachedGroupsIds != null)
-            return new StudyEvent(Guid.NewGuid(), description, ownerId, attachedGroupsIds);
-        else
-            return new StudyEvent(Guid.NewGuid(), description, ownerId, new List<Guid>());
+        return new StudyEvent(id ?? Guid.NewGuid(), description, ownerId, attachedGroupsIds ?? []);
     }
 
     public Slot AddSlot(int capacity, DateTime startTime, DateTime endTime, string classRoom)

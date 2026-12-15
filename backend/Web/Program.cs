@@ -6,7 +6,12 @@ using Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Web;
 
-var builder = WebApplication.CreateBuilder(args);
+var migrate = args.Contains("--migrate");
+var builder = WebApplication.CreateBuilder(args.Where(arg => arg != "--migrate").ToArray());
+var connectionString = builder.Configuration.GetConnectionString("Default")
+    ?? throw new InvalidOperationException("Set ConnectionStrings__Default.");
+if (!migrate && string.IsNullOrWhiteSpace(builder.Configuration["Telegram:BotToken"]))
+    throw new InvalidOperationException("Set Telegram__BotToken.");
 
 builder.Services.AddControllers()
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
@@ -21,7 +26,7 @@ builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
 builder.Services.AddScoped<EventAccess>();
 
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
+    options.UseNpgsql(connectionString));
 
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<ISlotRepository, SlotRepository>();
@@ -54,6 +59,14 @@ builder.Services.AddScoped<GetGroupsByUniversityService>();
 
 var app = builder.Build();
 
+if (migrate)
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    var database = scope.ServiceProvider.GetRequiredService<AppDbContext>().Database;
+    await database.MigrateAsync();
+    return;
+}
+
 app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
@@ -65,6 +78,13 @@ if (app.Environment.IsDevelopment())
 app.UseCors();
 app.UseMiddleware<TelegramAuthentication>();
 
+app.MapGet("/healthz", async (AppDbContext db, CancellationToken ct) =>
+{
+    if (!await db.Database.CanConnectAsync(ct) || (await db.Database.GetPendingMigrationsAsync(ct)).Any())
+        return Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
+
+    return Results.Ok(new { status = "ready" });
+});
 app.MapControllers();
 
 app.Run();

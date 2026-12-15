@@ -7,6 +7,9 @@ namespace Web;
 
 public sealed class EventAccess(AppDbContext db)
 {
+    public Task<bool> Exists(Guid eventId, CancellationToken ct)
+        => db.StudyEvents.AnyAsync(e => e.Id == eventId, ct);
+
     public Task<StudyEvent> RequireOwner(Guid eventId, Guid userId, CancellationToken ct)
         => FindEvent(eventId, e => e.OwnerId == userId, ct);
 
