@@ -369,7 +369,7 @@ export default function App({ telegram }: { telegram: TelegramContext }) {
           onRole={api ? undefined : () => navigate({ page: "role" })}
           onWelcome={api ? undefined : () => navigate({ page: "welcome" })}
           onOrganizer={
-            owner ? () => navigate({ page: "organizer" }) : undefined
+            !api && owner ? () => navigate({ page: "organizer" }) : undefined
           }
           onSave={async (p) => {
             if (api) await mutate((api) => api.updateProfile(profilePayload(p)));

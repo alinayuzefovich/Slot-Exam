@@ -402,31 +402,33 @@ export function Account({
           <span>Изменения сохранены</span>
         </p>
       )}
-      <details className="profile-demo-menu">
-        <summary>{catalog ? "Действия профиля" : "Демоверсия · настройки роли"}</summary>
-        {onRole && (
-          <button className="secondary-button" onClick={onRole}>
-            Изменить роль
+      {!catalog && (
+        <details className="profile-demo-menu">
+          <summary>Демоверсия · настройки роли</summary>
+          {onRole && (
+            <button className="secondary-button" onClick={onRole}>
+              Изменить роль
+            </button>
+          )}
+          {onOrganizer && (
+            <button className="secondary-button" onClick={onOrganizer}>
+              Мои мероприятия
+            </button>
+          )}
+          <button className="link-button" onClick={onBack}>
+            К мероприятиям
           </button>
-        )}
-        {onOrganizer && (
-          <button className="secondary-button" onClick={onOrganizer}>
-            Мои мероприятия
-          </button>
-        )}
-        <button className="link-button" onClick={onBack}>
-          К мероприятиям
-        </button>
-        {onWelcome && (
-          <button className="secondary-button" onClick={onWelcome}>
-            Вход в демоверсию
-          </button>
-        )}
-        {!catalog && <small className="muted">
-          Настройка уведомлений сохраняется в этом браузере. Отправка сообщений
-          требует подключения бота.
-        </small>}
-      </details>
+          {onWelcome && (
+            <button className="secondary-button" onClick={onWelcome}>
+              Вход в демоверсию
+            </button>
+          )}
+          <small className="muted">
+            Настройка уведомлений сохраняется в этом браузере. Отправка сообщений
+            требует подключения бота.
+          </small>
+        </details>
+      )}
     </section>
   );
 }
