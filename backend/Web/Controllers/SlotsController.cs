@@ -1,8 +1,11 @@
 using Application.Commands;
+using Application.DTO;
 using Application.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Web.Controllers;
+
+public record EditSlotRequest(DateTime StartTime, DateTime EndTime, int Capacity, string Classroom);
 
 [ApiController]
 [Route("api/slots")]
@@ -10,16 +13,20 @@ public class SlotsController : ControllerBase
 {
     private readonly DeleteSlotService _delete;
     private readonly BookSlotCommandService _book;
+    private readonly EditSlotService _edit;
 
-    public SlotsController(DeleteSlotService delete, BookSlotCommandService book)
+    public SlotsController(DeleteSlotService delete, BookSlotCommandService book, EditSlotService edit)
     {
         _delete = delete;
         _book = book;
+        _edit = edit;
     }
 
-    // PATCH: api/slots/{id} (пока нет сервиса)
+    // PATCH: api/slots/{id}
     [HttpPatch("{id:guid}")]
-    public IActionResult UpdateSlot(Guid id) => this.NotImplementedYet();
+    [ProducesResponseType(typeof(ShortSlotDto), StatusCodes.Status200OK)]
+    public async Task<IActionResult> UpdateSlot(Guid id, [FromBody] EditSlotRequest r, CancellationToken ct)
+        => Ok(await _edit.Handle(new EditSlotCommand(id, r.StartTime, r.EndTime, r.Capacity, r.Classroom), ct));
 
     // DELETE: api/slots/{id}
     [HttpDelete("{id:guid}")]

@@ -24,6 +24,7 @@ builder.Services.AddScoped<IBookingRepository, BookingRepository>();
 builder.Services.AddScoped<IUniversityRepository, UniversityRepository>();
 builder.Services.AddScoped<IStudyEventRepository, StudyEventRepository>();
 builder.Services.AddScoped<IGroupRepository, GroupRepository>();
+builder.Services.AddScoped<EditSlotService>();
 
 builder.Services.AddScoped<AuthTelegramUserCommandService>();
 builder.Services.AddScoped<EditProfileCommandService>();
