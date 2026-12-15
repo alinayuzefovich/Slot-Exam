@@ -1,3 +1,5 @@
-﻿namespace Application.Commands;
+﻿using Application.Common;
 
-public record BookSlotCommand(Guid UserId, Guid SlotId);
+namespace Application.Commands;
+
+public record BookSlotCommand(Guid UserId, Guid SlotId): IApplicationRequest;

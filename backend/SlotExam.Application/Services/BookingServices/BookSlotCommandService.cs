@@ -6,10 +6,11 @@ using System.Threading.Tasks;
 using Domain.Repositories;
 using Domain.Aggregates;
 using Application.Commands;
+using Application.Common;
 
 namespace Application.Services;
 
-public class BookSlotCommandService
+public class BookSlotCommandService: IReturnService<BookSlotCommand, Guid>
 {
     private readonly IUserRepository _users;
     private readonly ISlotRepository _slots;

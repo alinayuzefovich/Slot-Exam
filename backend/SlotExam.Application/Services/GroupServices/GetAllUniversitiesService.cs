@@ -1,4 +1,5 @@
-﻿using Application.DTO;
+﻿using Application.Common;
+using Application.DTO;
 using Domain.Repositories;
 using System;
 using System.Collections.Generic;
@@ -8,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace Application.Services;
 
-public class GetAllUniversitiesService
+public class GetAllUniversitiesService: IOnlyReturnService<IEnumerable<UniversityDto>>
 {
     private IUniversityRepository _universities;
 
@@ -17,7 +18,7 @@ public class GetAllUniversitiesService
         _universities = universities;
     }
 
-    public async Task<IEnumerable<UniversityDto>> Handle(CancellationToken ct)
+    public async Task<IEnumerable<UniversityDto>> HandleAsync(CancellationToken ct)
     {
         var universities = await _universities.GetAllAsync(ct);
 

@@ -1,4 +1,5 @@
 ﻿using Application.Commands;
+using Application.Common;
 using Domain.Repositories;
 using System;
 using System.Collections.Generic;
@@ -8,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace Application.Services;
 
-public class PublishEventService
+public class PublishEventService: INoReturnService<PublishEventCommand>
 {
     private IStudyEventRepository _events;
 
@@ -17,10 +18,10 @@ public class PublishEventService
         _events = events;
     }
 
-    public async Task Handle(PublishEventCommand command, CancellationToken ct)
+    public async Task HandleAsync(PublishEventCommand command, CancellationToken ct)
     {
         var e = await _events.GetByIdAsync(command.eventId, ct)
-            ?? throw new Exception($"Нет события с id {command.eventId}");
+            ?? throw new KeyNotFoundException($"Нет события с id {command.eventId}");
 
         e.PublishEvent();
 

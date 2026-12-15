@@ -1,4 +1,5 @@
-﻿using Application.DTO;
+﻿using Application.Common;
+using Application.DTO;
 using Application.Querries;
 using Domain.Repositories;
 using System;
@@ -9,7 +10,7 @@ using System.Threading.Tasks;
 
 namespace Application.Services;
 
-public class GetSlotsByEventService
+public class GetSlotsByEventService: IReturnService<GetSlotsByEventQuery, IEnumerable<FullSlotDto>>
 {
     private ISlotRepository _slots;
     private IBookingRepository _bookings;
@@ -20,7 +21,7 @@ public class GetSlotsByEventService
         _bookings = bookings;
     }
 
-    public async Task<IEnumerable<FullSlotDto>> Handle(GetSlotsByEventQuery query, CancellationToken ct)
+    public async Task<IEnumerable<FullSlotDto>> HandleAsync(GetSlotsByEventQuery query, CancellationToken ct)
     {
         var slots = await _slots.GetByEventIdAsync(query.eventId, ct);
         var result = new List<FullSlotDto>();

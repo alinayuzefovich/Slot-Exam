@@ -1,4 +1,5 @@
 ﻿using Application.Commands;
+using Application.Common;
 using Application.Converters;
 using Application.DTO;
 using Domain.Repositories;
@@ -10,7 +11,7 @@ using System.Threading.Tasks;
 
 namespace Application.Services;
 
-public class CreateStudyEventService
+public class CreateStudyEventService: IReturnService<CreateStudyEventCommand, FullEventInfoDto>
 {
     private IStudyEventRepository _events;
     private IUserRepository _users;
@@ -23,10 +24,10 @@ public class CreateStudyEventService
         _slots = slots;
     }
 
-    public async Task<FullEventInfoDto> Handle(CreateStudyEventCommand command, CancellationToken ct)
+    public async Task<FullEventInfoDto> HandleAsync(CreateStudyEventCommand command, CancellationToken ct)
     {
         var owner = await _users.GetByIdAsync(command.creatorId, ct)
-            ?? throw new Exception();
+            ?? throw new KeyNotFoundException($"Нет пользователся с id {command.creatorId}");
 
         var newEvent = owner.CreateEvent(new EventDescription(command.title, command.description, command.type,
             new Address(command.city, command.street, command.houseNumber)), command.attachedGroups);

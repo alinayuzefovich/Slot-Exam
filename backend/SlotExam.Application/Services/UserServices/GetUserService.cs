@@ -1,4 +1,6 @@
-﻿using Application.DTO;
+﻿using Application.Common;
+using Application.Converters;
+using Application.DTO;
 using Application.Querries;
 using Domain.Repositories;
 using System;
@@ -9,7 +11,7 @@ using System.Threading.Tasks;
 
 namespace Application.Services;
 
-public class GetUserService
+public class GetUserService: IReturnService<GetUserQuery, UserDto>
 {
     private IGroupRepository _groups;
     private IUserRepository _users;
@@ -22,20 +24,20 @@ public class GetUserService
         _universities = universities;
     }
 
-    public async Task<UserDto> Handle(GetUserQuery query, CancellationToken ct)
+    public async Task<UserDto> HandleAsync(GetUserQuery query, CancellationToken ct)
     {
         var user = await _users.GetByIdAsync(query.userId, ct)
-            ?? throw new Exception($"Нет пользователя с Id {query.userId}");
+            ?? throw new KeyNotFoundException($"Нет пользователя с id {query.userId}");
         
 
         if (!user.IsProfileCorrect)
             return new UserDto(query.userId, default(long), null, null, null, true, false);
 
         var group = await _groups.GetByIdAsync(user.GroupId, ct) 
-            ?? throw new Exception($"Нет группы с id {user.GroupId}");
+            ?? throw new KeyNotFoundException($"Нет группы с id {user.GroupId}");
         var university = await _universities.GetByIdAsync(group.UniversityId, ct)
-            ?? throw new Exception($"Нет вуза с id {group.UniversityId}");
+            ?? throw new KeyNotFoundException($"Нет вуза с id {group.UniversityId}");
 
-        return new UserDto(user.Id, user.TelegramId, user.GetFullName(), group.Name, university.Name, !user.IsProfileCorrect, user.IsNotificationsEnabled);
+        return user.ToUserDto(group, university);
     }
 }

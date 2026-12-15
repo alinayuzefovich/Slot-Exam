@@ -7,19 +7,25 @@ using System.Threading.Tasks;
 using Domain.Repositories;
 using Domain.Aggregates;
 using Application.Commands;
+using Application.Common;
+using Application.DTO;
+using Application.Converters;
+using Application.Querries;
 
 namespace Application.Services;
 
-public class AuthTelegramUserCommandService
+public class AuthTelegramUserCommandService: IReturnService<AuthTelegramUserCommand,UserDto>
 {
     private readonly IUserRepository _users;
+    private readonly GetUserService _userService;
 
-    public AuthTelegramUserCommandService(IUserRepository users)
+    public AuthTelegramUserCommandService(IUserRepository users, GetUserService userService)
     {
         _users = users;
+        _userService = userService;
     }
 
-    public async Task<User> HandleAsync(AuthTelegramUserCommand command, CancellationToken ct)
+    public async Task<UserDto> HandleAsync(AuthTelegramUserCommand command, CancellationToken ct)
     {
         var user = await _users.GetByTelegramIdAsync(command.telegramId, ct);
 
@@ -27,8 +33,10 @@ public class AuthTelegramUserCommandService
         {
             user = User.CreateUser(command.telegramId);
             await _users.AddAsync(user, ct);
+
+            return user.ToUserDto();
         }
 
-        return user;
+        return await _userService.HandleAsync(new GetUserQuery(user.Id), ct);
     }
 }

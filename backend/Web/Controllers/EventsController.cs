@@ -61,7 +61,7 @@ public class EventsController : ControllerBase
     [HttpGet]
     [ProducesResponseType(typeof(IEnumerable<ShortEventInfoDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetEvents(CancellationToken ct)
-        => Ok(await _userEvents.Handle(new GetUserEventsQuery(this.GetCurrentUserId()), ct));
+        => Ok(await _userEvents.HandleAsync(new GetUserEventsQuery(this.GetCurrentUserId()), ct));
 
     // POST: api/events
     [HttpPost]
@@ -69,7 +69,7 @@ public class EventsController : ControllerBase
     public async Task<IActionResult> CreateEvent([FromBody] CreateEventRequest r, CancellationToken ct)
     {
         var address = $"{r.City}, {r.Street}, {r.HouseNumber}";
-        var dto = await _create.Handle(new CreateStudyEventCommand(
+        var dto = await _create.HandleAsync(new CreateStudyEventCommand(
             this.GetCurrentUserId(), r.Title, r.Description, r.Type, address, r.CancelDeadlineHours,
             r.City, r.Street, r.HouseNumber,
             r.AttachedGroups ?? Enumerable.Empty<Guid>(), ToCommands(r.Slots)), ct);
@@ -81,7 +81,7 @@ public class EventsController : ControllerBase
     [HttpGet("{id:guid}")]
     [ProducesResponseType(typeof(FullEventInfoDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetEventById(Guid id, CancellationToken ct)
-        => Ok(await _fullInfo.Handle(new GetFullEventInfoQuery(id), ct));
+        => Ok(await _fullInfo.HandleAsync(new GetFullEventInfoQuery(id), ct));
 
     // PATCH: api/events/{id}
     [HttpPatch("{id:guid}")]
@@ -89,7 +89,7 @@ public class EventsController : ControllerBase
     public async Task<IActionResult> UpdateEvent(Guid id, [FromBody] EditEventRequest r, CancellationToken ct)
     {
         var address = $"{r.City}, {r.Street}, {r.HouseNumber}";
-        await _edit.Handle(new EditEventDescriptionCommand(
+        await _edit.HandleAsync(new EditEventDescriptionCommand(
             id, r.Title, r.Description, r.Type, address, r.CancelDeadlineHours,
             r.City, r.Street, r.HouseNumber), ct);
         return NoContent();
@@ -101,7 +101,7 @@ public class EventsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> PublishEvent(Guid id, CancellationToken ct)
     {
-        await _publish.Handle(new PublishEventCommand(id), ct);
+        await _publish.HandleAsync(new PublishEventCommand(id), ct);
         return NoContent();
     }
 
@@ -110,7 +110,7 @@ public class EventsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> CancelEvent(Guid id, CancellationToken ct)
     {
-        await _cancel.Handle(new CancelEventCommand(id), ct);
+        await _cancel.HandleAsync(new CancelEventCommand(id), ct);
         return NoContent();
     }
 
@@ -118,14 +118,14 @@ public class EventsController : ControllerBase
     [HttpGet("{id:guid}/slots")]
     [ProducesResponseType(typeof(IEnumerable<FullSlotDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetEventSlots(Guid id, CancellationToken ct)
-        => Ok(await _slots.Handle(new GetSlotsByEventQuery(id, this.GetCurrentUserId()), ct));
+        => Ok(await _slots.HandleAsync(new GetSlotsByEventQuery(id, this.GetCurrentUserId()), ct));
 
     // POST: api/events/{id}/slots
     [HttpPost("{id:guid}/slots")]
     [ProducesResponseType(typeof(IEnumerable<ShortSlotDto>), StatusCodes.Status201Created)]
     public async Task<IActionResult> AddEventSlots(Guid id, [FromBody] AddSlotsRequest r, CancellationToken ct)
     {
-        var result = await _addSlots.Handle(new AddSlotsToEventCommand(id, ToCommands(r.Slots)), ct);
+        var result = await _addSlots.HandleAsync(new AddSlotsToEventCommand(id, ToCommands(r.Slots)), ct);
         return StatusCode(StatusCodes.Status201Created, result);
     }
     
@@ -134,5 +134,5 @@ public class EventsController : ControllerBase
     [HttpGet("{id:guid}/bookings")]
     [ProducesResponseType(typeof(IEnumerable<BookingDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetEventBookings(Guid id, CancellationToken ct)
-        => Ok(await _eventBookings.Handle(new GetBookingsByEventQuery(id), ct));
+        => Ok(await _eventBookings.HandleAsync(new GetBookingsByEventQuery(id), ct));
 }

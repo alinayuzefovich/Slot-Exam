@@ -1,3 +1,5 @@
-﻿namespace Application.Commands;
+﻿using Application.Common;
 
-public record AuthTelegramUserCommand(long telegramId);
+namespace Application.Commands;
+
+public record AuthTelegramUserCommand(long telegramId): IApplicationRequest;

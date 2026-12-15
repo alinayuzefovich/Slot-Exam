@@ -6,10 +6,11 @@ using System.Threading.Tasks;
 using Application.Commands;
 using Domain.Aggregates;
 using Domain.ValueTypes;
+using Application.Common;
 
 namespace Application.Services;
 
-public class EditProfileCommandService
+public class EditProfileCommandService: INoReturnService<EditProfileCommand>
 {
     private readonly IUserRepository _users;
     private readonly IGroupRepository _groups;

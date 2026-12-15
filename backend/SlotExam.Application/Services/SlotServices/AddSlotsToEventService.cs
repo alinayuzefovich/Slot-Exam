@@ -1,4 +1,5 @@
 ﻿using Application.Commands;
+using Application.Common;
 using Application.Converters;
 using Application.DTO;
 using Domain.Repositories;
@@ -12,7 +13,7 @@ using System.Threading.Tasks;
 
 namespace Application.Services;
 
-public class AddSlotsToEventService
+public class AddSlotsToEventService: IReturnService<AddSlotsToEventCommand, IEnumerable<ShortSlotDto>>
 {
     private ISlotRepository _slots;
     private IStudyEventRepository _events;
@@ -23,7 +24,7 @@ public class AddSlotsToEventService
         _events = events;
     }
 
-    public async Task<IEnumerable<ShortSlotDto>> Handle(AddSlotsToEventCommand command, CancellationToken ct)
+    public async Task<IEnumerable<ShortSlotDto>> HandleAsync(AddSlotsToEventCommand command, CancellationToken ct)
     {
         var e = await _events.GetByIdAsync(command.eventId, ct)
             ?? throw new Exception();
