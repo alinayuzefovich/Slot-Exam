@@ -1,4 +1,4 @@
-﻿using Application.Commands;
+using Application.Commands;
 using Application.Common;
 using Application.Converters;
 using Application.DTO;
@@ -30,7 +30,7 @@ public class CreateStudyEventService: IReturnService<CreateStudyEventCommand, Fu
             ?? throw new KeyNotFoundException($"Нет пользователся с id {command.creatorId}");
 
         var newEvent = owner.CreateEvent(new EventDescription(command.title, command.description, command.type,
-            new Address(command.city, command.street, command.houseNumber)), command.attachedGroups);
+            new Address(command.city, command.street, command.houseNumber), command.cancelDeadlineHours), command.attachedGroups);
 
         foreach (var slotCommand in command.createSlotCommands)
         {

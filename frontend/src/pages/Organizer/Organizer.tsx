@@ -1,6 +1,10 @@
+import type { OrganizerAction } from "../../api/liveData";
+import { nextDemoId, type EntityId } from "../../types/entityId.ts";
 import { useEffect, useState } from "react";
 import {
   generateSlots,
+  dataNow,
+  defaultScheduleDate,
   countedSlots,
   cancel,
   deleteSlot,
@@ -21,13 +25,15 @@ export function Creator({
   onBack,
 }: {
   data: Data;
-  onSave: (d: Data, id: number) => void;
+  onSave: (d: Data, id: EntityId) => Promise<void>;
   onBack: () => void;
 }) {
+  const draftKey = data.accountId ? `slot-exam.creator-draft.${data.accountId}` : "slot-exam.creator-draft";
+  const [publishing, setPublishing] = useState(false);
   const [draft] = useState(() => {
     try {
       const d = JSON.parse(
-        localStorage.getItem("slot-exam.creator-draft") ?? "null",
+        localStorage.getItem(draftKey) ?? "null",
       );
       return d?.form &&
         Array.isArray(d.days) &&
@@ -65,7 +71,7 @@ export function Creator({
   const [days, setDays] = useState<Day[]>(
     draft?.days ?? [
       {
-        date: "2026-11-25",
+        date: defaultScheduleDate(data),
         start: "10:00",
         end: "13:00",
         duration: 15,
@@ -79,7 +85,7 @@ export function Creator({
     const timer = window.setTimeout(() => {
       try {
         localStorage.setItem(
-          "slot-exam.creator-draft",
+          draftKey,
           JSON.stringify({ form, days, step }),
         );
       } catch {
@@ -87,15 +93,16 @@ export function Creator({
       }
     }, 0);
     return () => window.clearTimeout(timer);
-  }, [form, days, step]);
+  }, [form, days, step, draftKey]);
   let preview: ReturnType<typeof generateSlots> = [],
     validation = "";
   try {
-    preview = generateSlots(days);
+    preview = generateSlots(days, 0, 1, dataNow(data));
   } catch (e) {
     validation = (e as Error).message;
   }
-  function publish() {
+  async function publish() {
+    if (publishing) return;
     if (!data.profile.verified || data.profile.role !== "teacher") {
       setError("Подтвердите роль преподавателя");
       return;
@@ -113,7 +120,7 @@ export function Creator({
       setError("Заполните обязательные поля");
       return;
     }
-    const id = Math.max(0, ...data.events.map((e) => e.id)) + 1;
+    const id = nextDemoId(data.events);
     const event: Event = {
       ...form,
       title: form.title.trim(),
@@ -122,25 +129,26 @@ export function Creator({
       organizer: data.profile.fullName,
       dateLabel: days.map((d) => formatDate(`${d.date}T12:00:00`)).join(", "),
     };
-    const slots = generateSlots(
-      days,
-      id,
-      Math.max(0, ...data.slots.map((s) => s.id)) + 1,
-    );
+    const slots = generateSlots(days, id, nextDemoId(data.slots), dataNow(data));
+    setPublishing(true);
+    setError("");
     try {
-      localStorage.removeItem("slot-exam.creator-draft");
-    } catch {
-      /* Publishing still works without storage. */
-    }
-    onSave(
-      {
+      await onSave({
         ...data,
         events: [...data.events, event],
         slots: [...data.slots, ...slots],
         owned: [...data.owned, id],
-      },
-      id,
-    );
+      }, id);
+      try {
+        localStorage.removeItem(draftKey);
+      } catch {
+        // The schedule is already saved.
+      }
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setPublishing(false);
+    }
   }
   return (
     <section className="page creator-page">
@@ -410,7 +418,7 @@ export function Creator({
               )}
               {(() => {
                 try {
-                  const ss = generateSlots([d]);
+                  const ss = generateSlots([d], 0, 1, dataNow(data));
                   return (
                     <p className="success-panel icon-panel schedule-preview">
                       <DesignIcon name="check" />
@@ -497,7 +505,7 @@ export function Creator({
             ))}
           </div>
           <footer className="screen-footer wizard-footer">
-            <button className="primary-button" onClick={publish}>
+            <button className="primary-button" onClick={publish} disabled={publishing}>
               Опубликовать
             </button>
           </footer>
@@ -515,17 +523,19 @@ export function Manage({
   data,
   eventId,
   onChange,
+  busy,
   onBack,
 }: {
   data: Data;
-  eventId: number;
-  onChange: (d: Data) => void;
+  eventId: EntityId;
+  onChange: (d: Data, action?: OrganizerAction) => Promise<void>;
+  busy?: boolean;
   onBack: () => void;
 }) {
   const [tab, setTab] = useState("Записи");
   const [target, setTarget] = useState<{
     kind: "booking" | "slot" | "event";
-    id: number;
+    id: EntityId;
   } | null>(null);
   const [message, setMessage] = useState("");
   const [day, setDay] = useState("all");
@@ -536,6 +546,7 @@ export function Manage({
     data.owned.includes(eventId) &&
     data.profile.role === "teacher" &&
     data.profile.verified;
+  const tabs = data.accountId ? ["Записи", "Слоты", "Настройки"] : ["Записи", "Слоты", "Помощники", "Настройки"];
   const dateKey = (start: string) =>
     new Date(start).toLocaleDateString("en-CA");
   const dates = [...new Set(slots.map((s) => dateKey(s.startAt)))];
@@ -544,7 +555,7 @@ export function Manage({
       (day === "all" || dateKey(s.startAt) === day) &&
       (!occupied || s.booked > 0),
   );
-  const participants = (slotId: number) =>
+  const participants = (slotId: EntityId) =>
     data.bookings.filter((b) => b.slotId === slotId && b.status === "active");
   const targetBooking =
     target?.kind === "booking"
@@ -561,12 +572,12 @@ export function Manage({
       setMessage("Копирование недоступно. Выделите текст вручную.");
     }
   }
-  function remove() {
-    if (!target || !allowed) return;
+  async function remove() {
+    if (!target || !allowed || busy) return;
     try {
-      if (target.kind === "booking") onChange(cancel(data, target.id, true));
-      else if (target.kind === "slot") onChange(deleteSlot(data, target.id));
-      else onChange(cancelEvent(data, target.id));
+      const next = target.kind === "booking" ? cancel(data, target.id, true)
+        : target.kind === "slot" ? deleteSlot(data, target.id) : cancelEvent(data, target.id);
+      await onChange(next, { kind: "remove", target: target.kind, id: target.id });
       setTarget(null);
       setMessage("Изменения сохранены.");
     } catch (e) {
@@ -587,10 +598,19 @@ export function Manage({
           <span
             className={`badge ${event.status === "cancelled" ? "" : "green"}`}
           >
-            {event.status === "cancelled" ? "Отменено" : "Опубликовано"}
+            {event.status === "cancelled" ? "Отменено" : event.status === "draft" ? "Черновик" : "Опубликовано"}
           </span>
         </div>
         <h1>{event.title}</h1>
+        {allowed && event.status === "draft" && (
+          <button className="primary-button" disabled={busy || !slots.length} onClick={async () => {
+            try {
+              await onChange(data, { kind: "publish", id: event.id });
+            } catch (e) {
+              setMessage((e as Error).message);
+            }
+          }}>Опубликовать</button>
+        )}
       </div>
       {!allowed ? (
         <p role="alert">Нет прав организатора</p>
@@ -601,7 +621,7 @@ export function Manage({
             role="tablist"
             aria-label="Управление мероприятием"
           >
-            {["Записи", "Слоты", "Помощники", "Настройки"].map((t) => (
+            {tabs.map((t) => (
               <button
                 role="tab"
                 id={`tab-${t}`}
@@ -613,11 +633,9 @@ export function Manage({
                 onKeyDown={(e) => {
                   if (["ArrowLeft", "ArrowRight"].includes(e.key)) {
                     e.preventDefault();
-                    const all = ["Записи", "Слоты", "Помощники", "Настройки"];
-                    const n =
-                      (all.indexOf(tab) + (e.key === "ArrowRight" ? 1 : 3)) % 4;
-                    setTab(all[n]);
-                    document.getElementById(`tab-${all[n]}`)?.focus();
+                    const n = (tabs.indexOf(tab) + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length;
+                    setTab(tabs[n]);
+                    document.getElementById(`tab-${tabs[n]}`)?.focus();
                   }
                 }}
                 onClick={() => setTab(t)}
@@ -755,6 +773,7 @@ export function Manage({
                     data={data}
                     eventId={eventId}
                     onChange={onChange}
+                    busy={busy}
                   />
                 )}
               </>
@@ -766,6 +785,7 @@ export function Manage({
                 data={data}
                 event={event}
                 onChange={onChange}
+                busy={busy}
                 onCancel={() => setTarget({ kind: "event", id: eventId })}
               />
             )}
@@ -775,7 +795,7 @@ export function Manage({
               </p>
             )}
           </div>
-          {tab === "Записи" && (
+          {tab === "Записи" && event.status === "published" && (
             <footer className="screen-footer manage-footer">
               <button
                 className="primary-button"
@@ -840,7 +860,7 @@ export function Manage({
               Все активные записи будут отменены. История студентов сохранится.
             </p>
           )}
-          <button className="danger-button solid-danger" onClick={remove}>
+          <button className="danger-button solid-danger" onClick={remove} disabled={busy}>
             {target.kind === "booking"
               ? "Снять запись"
               : target.kind === "event"

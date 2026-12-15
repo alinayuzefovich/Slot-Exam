@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -20,6 +20,8 @@ public class Booking: AggregateRoot
     }
 
     private Booking() { }
+
+    public void Cancel() => Status = BookingStatus.Cancelled;
 
     public static Booking CreateBooking(Guid ownerId, Guid slotId)
     {

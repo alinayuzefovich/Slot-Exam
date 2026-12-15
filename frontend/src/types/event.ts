@@ -1,8 +1,9 @@
+import { type EntityId } from "./entityId.ts";
 export type EventKind = "lab" | "colloquium" | "exam" | "test";
 
 export type Event = {
-  status?: "published" | "cancelled";
-  id: number;
+  status?: "published" | "cancelled" | "draft";
+  id: EntityId;
   kind: EventKind;
   title: string;
   dateLabel: string;

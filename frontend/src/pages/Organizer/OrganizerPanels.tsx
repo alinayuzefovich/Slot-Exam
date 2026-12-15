@@ -1,9 +1,13 @@
+import type { OrganizerAction } from "../../api/liveData";
+import { nextDemoId, type EntityId } from "../../types/entityId.ts";
 import { useState } from "react";
 import type { Event } from "../../types/event";
 import {
   assertOwner,
   countedSlots,
   generateSlots,
+  dataNow,
+  defaultScheduleDate,
   type Data,
   type Day,
 } from "../../state/store";
@@ -11,31 +15,34 @@ export function Settings({
   data,
   event,
   onChange,
+  busy,
   onCancel,
 }: {
   data: Data;
   event: Event;
-  onChange: (d: Data) => void;
+  onChange: (d: Data, action: OrganizerAction) => Promise<void>;
+  busy?: boolean;
   onCancel: () => void;
 }) {
   const [form, setForm] = useState(event);
   const [message, setMessage] = useState("");
   return (
     <form
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault();
+        if (busy) return;
         try {
           assertOwner(data, event.id);
           if (![form.title, form.group, form.location].every((x) => x.trim()))
             throw new Error("Заполните название, группу и место");
-          onChange({
+          await onChange({
             ...data,
             events: data.events.map((x) =>
               x.id === event.id
                 ? { ...form, title: form.title.trim(), status: x.status }
                 : x,
             ),
-          });
+          }, { kind: "settings", event: form });
           setMessage("Настройки сохранены");
         } catch (e) {
           setMessage((e as Error).message);
@@ -97,7 +104,7 @@ export function Settings({
           ))}
         </select>
       </label>
-      <button className="primary-button">Сохранить настройки</button>
+      <button className="primary-button" disabled={busy}>Сохранить настройки</button>
       {message && (
         <p className="info-panel" role="status">
           {message}
@@ -128,7 +135,7 @@ export function Helpers({
   onChange,
 }: {
   data: Data;
-  eventId: number;
+  eventId: EntityId;
   onChange: (d: Data) => void;
 }) {
   const [name, setName] = useState("");
@@ -224,13 +231,15 @@ export function SlotAdder({
   data,
   eventId,
   onChange,
+  busy,
 }: {
   data: Data;
-  eventId: number;
-  onChange: (d: Data) => void;
+  eventId: EntityId;
+  onChange: (d: Data, action: OrganizerAction) => Promise<void>;
+  busy?: boolean;
 }) {
   const [day, setDay] = useState<Day>({
-    date: "2026-11-25",
+    date: defaultScheduleDate(data),
     start: "14:00",
     end: "15:00",
     duration: 15,
@@ -242,14 +251,16 @@ export function SlotAdder({
     <details className="surface">
       <summary>Добавить слоты</summary>
       <form
-        onSubmit={(e) => {
+        onSubmit={async (e) => {
           e.preventDefault();
+          if (busy) return;
           try {
             assertOwner(data, eventId);
             const slots = generateSlots(
               [day],
               eventId,
-              Math.max(0, ...data.slots.map((s) => s.id)) + 1,
+              nextDemoId(data.slots),
+              dataNow(data),
             );
             if (
               slots.some((s) =>
@@ -262,7 +273,7 @@ export function SlotAdder({
               )
             )
               throw new Error("Окно пересекается с существующими слотами");
-            onChange({ ...data, slots: [...data.slots, ...slots] });
+            await onChange({ ...data, slots: [...data.slots, ...slots] }, { kind: "add", eventId, slots });
             setMessage(`Добавлено слотов: ${slots.length}`);
           } catch (e) {
             setMessage((e as Error).message);
@@ -311,7 +322,7 @@ export function SlotAdder({
           />
         </label>
         <p className="muted">Слоты по 15 минут с интервалом 5 минут.</p>
-        <button className="primary-button">Добавить в расписание</button>
+        <button className="primary-button" disabled={busy}>Добавить в расписание</button>
         {message && (
           <p className="info-panel" role="status">
             {message}

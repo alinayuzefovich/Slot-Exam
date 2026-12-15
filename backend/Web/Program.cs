@@ -15,6 +15,11 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddExceptionHandler<ApplicationExceptionHandler>();
 builder.Services.AddProblemDetails();
 
+var frontendOrigins = builder.Configuration.GetSection("Cors:Origins").Get<string[]>() ?? [];
+builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
+    policy.WithOrigins(frontendOrigins).AllowAnyHeader().AllowAnyMethod()));
+builder.Services.AddScoped<EventAccess>();
+
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
 
@@ -57,7 +62,8 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-app.UseAuthorization();
+app.UseCors();
+app.UseMiddleware<TelegramAuthentication>();
 
 app.MapControllers();
 

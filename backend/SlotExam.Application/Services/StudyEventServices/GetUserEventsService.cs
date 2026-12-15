@@ -1,4 +1,4 @@
-﻿using Application.Common;
+using Application.Common;
 using Application.Converters;
 using Application.DTO;
 using Application.Querries;
@@ -32,7 +32,7 @@ public class GetUserEventsService: IReturnService<GetUserEventsQuery, IEnumerabl
     {
         var user = await _users.GetByIdAsync(query.userId, ct)
             ?? throw new KeyNotFoundException($"Нет пользователя с id {query.userId}");
-        var events = await _events.GetByGroupIdAsync(user.GroupId, ct);
+        var events = await _events.GetVisibleToAsync(user.Id, user.GroupId, ct);
 
         var result = new List<ShortEventInfoDto>();
      

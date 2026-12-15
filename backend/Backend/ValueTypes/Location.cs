@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -9,10 +9,10 @@ namespace Domain.ValueTypes;
 public class Location
 {
     public Address Address { get; }
-    public string ClassRoom { get; }
+    public string ClassRoom { get; private set; }
 
     public Location (Address address, int classRoom)
-        => new Location(address, classRoom.ToString());
+        : this(address, classRoom.ToString()) { }
 
     public Location (Address address, string classRoom)
     {
@@ -21,6 +21,8 @@ public class Location
     }
 
     private Location() { }
+
+    public void SetClassroom(string classroom) => ClassRoom = classroom;
 
     public string GetAddress()
     {

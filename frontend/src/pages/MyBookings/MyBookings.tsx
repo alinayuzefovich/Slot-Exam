@@ -1,7 +1,8 @@
+import { type EntityId } from "../../types/entityId.ts";
 import { ThemedIcon } from "../../components/ThemedIcon/ThemedIcon";
 import { EventKindTag } from "../../components/EventKindTag/EventKindTag";
 import { DesignIcon } from "../../components/DesignIcon/DesignIcon";
-import { canModify, demoNow, type Data, type Booking } from "../../state/store";
+import { canModify, dataNow, type Data, type Booking } from "../../state/store";
 import { formatDate, formatTimeRange } from "../../lib/formatDateTime";
 import bookmarkEmpty from "../../assets/icons/bookmark-empty.svg";
 export function MyBookings({
@@ -13,14 +14,14 @@ export function MyBookings({
 }: {
   data: Data;
   message: string;
-  onMove: (eventId: number, bookingId: number) => void;
-  onCancel: (id: number) => void;
+  onMove: (eventId: EntityId, bookingId: EntityId) => void;
+  onCancel: (id: EntityId) => void;
   onEvents: () => void;
 }) {
   const mine = data.bookings.filter((b) => b.mine);
   const upcoming = (b: Booking) =>
     b.status === "active" &&
-    Date.parse(data.slots.find((s) => s.id === b.slotId)!.endAt) > demoNow;
+    Date.parse(data.slots.find((s) => s.id === b.slotId)!.endAt) > dataNow(data);
   const active = mine
     .filter(upcoming)
     .sort(

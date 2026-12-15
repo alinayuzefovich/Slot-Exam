@@ -1,4 +1,4 @@
-﻿using Application.Common;
+using Application.Common;
 using Application.Converters;
 using Application.DTO;
 using Application.Querries;
@@ -16,12 +16,14 @@ public class GetFullEventInfoService: IReturnService<GetFullEventInfoQuery, Full
     private IStudyEventRepository _events;
     private IUserRepository _users;
     private ISlotRepository _slots;
+    private readonly IGroupRepository _groups;
 
-    public GetFullEventInfoService(IStudyEventRepository events, IUserRepository users, ISlotRepository slots)
+    public GetFullEventInfoService(IStudyEventRepository events, IUserRepository users, ISlotRepository slots, IGroupRepository groups)
     {
         _events = events;
         _users = users;
         _slots = slots;
+        _groups = groups;
     }
 
     public async Task<FullEventInfoDto> HandleAsync(GetFullEventInfoQuery query, CancellationToken ct)
@@ -36,9 +38,11 @@ public class GetFullEventInfoService: IReturnService<GetFullEventInfoQuery, Full
 
         foreach (var slot in slots)
         {
-            totalFreeSlots += slot.MaxCapacity - slot.CurrentCapacity;
+            if (!slot.IsArchived && !slot.IsPast) totalFreeSlots += slot.MaxCapacity - slot.CurrentCapacity;
         }
 
-        return studyEvent.ToFullEventInfoDto(owner, totalFreeSlots);
+        var group = studyEvent.GroupIds.Count > 0
+            ? await _groups.GetByIdAsync(studyEvent.GroupIds[0], ct) : null;
+        return studyEvent.ToFullEventInfoDto(owner, totalFreeSlots) with { groupName = group?.Name };
     }
 }

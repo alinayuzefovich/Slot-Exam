@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -34,6 +34,12 @@ public class BookSlotCommandService: IReturnService<BookSlotCommand, Guid>
         var slot = await _slots.GetByIdAsync(command.SlotId, ct)
             ?? throw new KeyNotFoundException("Слот не найден");
 
+        if ((await _users.GetByIdAsync(command.UserId, ct))?.IsProfileCorrect != true)
+            throw new InvalidOperationException("Заполните профиль перед записью");
+
+        if ((await _studyEvents.GetByIdAsync(slot.StudyEventId, ct))?.Status != Domain.Enums.StudyEventStatus.Active)
+            throw new InvalidOperationException("Запись на мероприятие закрыта");
+
         var slots = await _slots.GetByEventIdAsync(slot.StudyEventId, ct);
 
         var bookingTasks = slots.Select(slot => _bookings.GetBySlotIdAsync(slot.Id, ct));
@@ -44,7 +50,7 @@ public class BookSlotCommandService: IReturnService<BookSlotCommand, Guid>
             allBookings.Add(await bookingTask);
         }
 
-        var hasAlreadyBooked = allBookings.SelectMany(c => c).Any(b => b != null && b.OwnerId == command.UserId);
+        var hasAlreadyBooked = allBookings.SelectMany(c => c).Any(b => b != null && b.OwnerId == command.UserId && b.Status == BookingStatus.Active);
 
         if (hasAlreadyBooked)
         {

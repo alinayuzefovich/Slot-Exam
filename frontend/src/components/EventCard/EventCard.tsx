@@ -1,3 +1,4 @@
+import { type EntityId } from "../../types/entityId.ts";
 import { ThemedIcon } from "../ThemedIcon/ThemedIcon";
 import ChevronIcon from "../../assets/icons/chevron-right.svg";
 import Check from "../../assets/icons/booking-check.svg";
@@ -14,7 +15,7 @@ type Props = {
   organizer?: boolean;
   event: Event;
   slots: Slot[];
-  bookedSlotId: number | undefined;
+  bookedSlotId: EntityId | undefined;
   onOpen: () => void;
 };
 

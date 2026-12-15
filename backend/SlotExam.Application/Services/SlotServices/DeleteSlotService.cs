@@ -1,4 +1,4 @@
-﻿using Application.Commands;
+using Application.Commands;
 using Application.Common;
 using Domain.Repositories;
 using System;
@@ -27,13 +27,14 @@ public class DeleteSlotService: INoReturnService<DeleteSlotCommand>
         
         var bookings = await _bookings.GetBySlotIdAsync(command.slotId, ct);
         
-        foreach (var booking in bookings)
+        foreach (var booking in bookings.Where(b => b.Status == BookingStatus.Active))
         {
             slot.CancelBooking();
-            await _bookings.DeleteAsync(booking, ct);
+            booking.Cancel();
         }
 
-        await _slots.DeleteAsync(slot, ct);
+        slot.Archive();
+        await _slots.UpdateAsync(slot, ct);
     }
 }
 

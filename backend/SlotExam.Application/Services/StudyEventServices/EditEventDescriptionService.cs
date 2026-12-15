@@ -1,4 +1,4 @@
-﻿using Application.Commands;
+using Application.Commands;
 using Application.Common;
 using Application.DTO;
 using Domain.Repositories;
@@ -26,9 +26,9 @@ public class EditEventDescriptionService: INoReturnService<EditEventDescriptionC
             ?? throw new KeyNotFoundException($"Нет события с id {command.eventId}");
 
         var newDescription = new EventDescription(command.title, command.descriprion, command.type, 
-            new Address(command.city, command.street, command.houseNumber));
+            new Address(command.city, command.street, command.houseNumber), command.cancelDeadlineHours);
 
-        e.UpdateDescription(newDescription);
+        e.UpdateDescription(newDescription, command.groupId);
 
         await _events.UpdateAsync(e, ct);
     }

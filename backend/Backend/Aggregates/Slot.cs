@@ -1,4 +1,4 @@
-﻿using Domain.DomainEvents;
+using Domain.DomainEvents;
 using Domain.ValueTypes;
 using System;
 using System.Collections.Generic;
@@ -16,7 +16,8 @@ public class Slot: AggregateRoot
     public Location Location { get; private set; }
     public int CurrentCapacity { get; private set; }
     public int MaxCapacity { get; private set; }
-    public bool IsFull => MaxCapacity == CurrentCapacity;
+    public bool IsArchived { get; private set; }
+    public bool IsFull => CurrentCapacity >= MaxCapacity;
     public bool IsPast => DateTime.UtcNow > StartTime;
 
     private Slot(Guid id, Guid studyEventId, int capacity, DateTime startTime, DateTime endTime, Location l)
@@ -33,10 +34,10 @@ public class Slot: AggregateRoot
 
     public static Slot CreateSlot(Guid studyEventId, int capacity, DateTime startTime, DateTime endTime, Location location)
     {
-        if (startTime > DateTime.UtcNow)
+        if (startTime <= DateTime.UtcNow)
             throw new ArgumentException("Время слота который вы пытаетесь создать уже прошло");
 
-        if (startTime > endTime)
+        if (startTime >= endTime)
             throw new ArgumentException("Время конца слота не может быть меньше начала");
 
         if (capacity <= 0)
@@ -47,48 +48,50 @@ public class Slot: AggregateRoot
 
     public void UpdateSlot(DateTime startTime, DateTime endTime, int capacity, string classroom)
     {
-        if (startTime > DateTime.UtcNow)
+        if (startTime <= DateTime.UtcNow)
             throw new ArgumentException("Время слота который вы пытаетесь создать уже прошло");
 
         if (capacity <= 0)
             throw new ArgumentException("Нельзя создать слот с нулевой вместимостью");
 
-        if (startTime > endTime)
+        if (startTime >= endTime)
             throw new ArgumentException("Время конца слота не может быть меньше начала");
 
         StartTime = startTime;
         EndTime = endTime;
 
         if (CurrentCapacity > capacity)
-            AddDomainEvent(new EditedSlotOverflowedEvent(Id, DateTime.UtcNow));
+            throw new InvalidOperationException("В слоте уже больше записей, чем мест");
 
         MaxCapacity = capacity;
-        Location = new Location(Location.Address, classroom);
+        Location.SetClassroom(classroom);
     }
 
     public Booking Book(Guid userId)
     {
         if (IsFull)
-            throw new ArgumentException("Невозможно записаться, слот уже заполнен");
+            throw new InvalidOperationException("SLOT_FULL: Этот слот уже занят");
 
-        if (IsPast)
+        if (IsPast || IsArchived)
             throw new ArgumentException("Невозможно записаться, слот уже прошёл");
 
         var booking = Booking.CreateBooking(userId, Id);
         
-        CurrentCapacity -= 1;
+        CurrentCapacity += 1;
 
         AddDomainEvent(new BookingConfirmedEvent(booking.Id, Id, userId, DateTime.UtcNow));
 
         return booking;
     }
 
+    public void Archive() => IsArchived = true;
+
     public void CancelBooking()
     {
-        if (CurrentCapacity == MaxCapacity)
+        if (CurrentCapacity == 0)
             throw new Exception("Нельзя отменить запись если нет записей");
         
-        CurrentCapacity += 1;
+        CurrentCapacity -= 1;
 
         AddDomainEvent(new BookingCancelledEvent(Id, DateTime.UtcNow));
     }

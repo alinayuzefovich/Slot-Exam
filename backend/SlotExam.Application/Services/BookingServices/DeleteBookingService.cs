@@ -1,4 +1,4 @@
-﻿using Application.Common;
+using Application.Common;
 using Domain.Repositories;
 using SlotExam.Application;
 using System;
@@ -31,11 +31,16 @@ public class DeleteBookingService: INoReturnService<DeleteBookingCommand>
         var e = await _events.GetByIdAsync(slot.StudyEventId, ct)
             ?? throw new KeyNotFoundException($"Нет события с id {slot.StudyEventId}");
 
-        if ((slot.StartTime - DateTime.UtcNow).TotalHours < e.Description.DeadlineHours)
+        if (booking.Status == BookingStatus.Cancelled)
+            return;
+
+        if (!command.organizer && (slot.IsPast ||
+            (slot.StartTime - DateTime.UtcNow).TotalHours < e.Description.DeadlineHours))
             throw new InvalidOperationException("Нельзя отменить бронь после истечения дедлайна");
 
         slot.CancelBooking();
 
-        await _bookings.DeleteAsync(booking, ct);
+        booking.Cancel();
+        await _slots.UpdateAsync(slot, ct);
     }
 }

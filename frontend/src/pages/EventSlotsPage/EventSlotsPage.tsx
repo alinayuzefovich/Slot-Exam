@@ -1,3 +1,4 @@
+import { type EntityId } from "../../types/entityId.ts";
 import { ThemedIcon } from "../../components/ThemedIcon/ThemedIcon";
 import { demoNow } from "../../state/store";
 import FullIcon from "../../assets/icons/slot-full.svg";
@@ -18,11 +19,12 @@ import styles from "./EventSlotsPage.module.css";
 type Props = {
   event: Event;
   slots: Slot[];
-  selectedSlotId?: number;
-  bookedSlotId?: number;
+  selectedSlotId?: EntityId;
+  bookedSlotId?: EntityId;
   moving?: boolean;
+  now?: number;
   onBack: () => void;
-  onSelectSlot: (slotId: number) => void;
+  onSelectSlot: (slotId: EntityId) => void;
 };
 
 export function EventSlotsPage({
@@ -31,6 +33,7 @@ export function EventSlotsPage({
   selectedSlotId,
   bookedSlotId,
   moving,
+  now = demoNow,
   onBack,
   onSelectSlot,
 }: Props) {
@@ -71,7 +74,7 @@ export function EventSlotsPage({
               const free = Math.max(0, slot.capacity - slot.booked);
               const mine = bookedSlotId === slot.id;
               const full = free === 0;
-              const past = Date.parse(slot.startAt) <= demoNow;
+              const past = Date.parse(slot.startAt) <= now;
               const canSelect =
                 event.status !== "cancelled" &&
                 !full &&
