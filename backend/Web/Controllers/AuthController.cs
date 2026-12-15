@@ -21,6 +21,6 @@ public class AuthController : ControllerBase
     public async Task<IActionResult> AuthTelegram([FromBody] AuthTelegramRequest request, CancellationToken ct)
     {
         var user = await _auth.HandleAsync(new AuthTelegramUserCommand(request.TelegramId), ct);
-        return Ok(new AuthResponse(user.Id));
+        return Ok(new AuthResponse(user.id));
     }
 }

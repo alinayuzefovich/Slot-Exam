@@ -7,11 +7,12 @@ using System.Reflection.Metadata;
 using System.Text;
 using System.Threading.Tasks;
 using Application.DTO;
+using Application.Common;
 
 namespace Application.Services;
 
 
-public class GetUserBookingsService
+public class GetUserBookingsService: IReturnService<GetUserBookingsQuery, IEnumerable<BookingDto>>
 {
     private readonly IBookingRepository _bookings;
     private readonly ISlotRepository _slots;

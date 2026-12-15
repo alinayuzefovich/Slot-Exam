@@ -1,4 +1,5 @@
-﻿using Application.Converters;
+﻿using Application.Common;
+using Application.Converters;
 using Application.DTO;
 using Application.Querries;
 using Domain.Aggregates;
@@ -11,7 +12,7 @@ using System.Threading.Tasks;
 
 namespace Application.Services;
 
-public class GetOwnerEventsService
+public class GetOwnerEventsService: IReturnService<GetOwnerEventsQuery, IEnumerable<ShortEventInfoDto>>
 {
     private IUserRepository _users;
     private IStudyEventRepository _events;
@@ -26,10 +27,10 @@ public class GetOwnerEventsService
         _bookings = bookings;
     }
 
-    public async Task<IEnumerable<ShortEventInfoDto>> Handle(GetOwnerEventsQuery query, CancellationToken ct)
+    public async Task<IEnumerable<ShortEventInfoDto>> HandleAsync(GetOwnerEventsQuery query, CancellationToken ct)
     {
         var owner = await _users.GetByIdAsync(query.ownerId, ct)
-            ?? throw new ArgumentException($"Не существует юзера с id {query.ownerId}");
+            ?? throw new ArgumentException($"Нет пользователя с id {query.ownerId}");
 
         var events = await _events.GetByOwnerIdAsync(owner.Id, ct);
         var result = new List<ShortEventInfoDto>();

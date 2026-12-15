@@ -1,4 +1,5 @@
 ﻿using Application.Commands;
+using Application.Common;
 using Domain.Repositories;
 using System;
 using System.Collections.Generic;
@@ -8,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace Application.Services;
 
-public class DeleteSlotService
+public class DeleteSlotService: INoReturnService<DeleteSlotCommand>
 {
     private ISlotRepository _slots;
     private IBookingRepository _bookings;
@@ -19,10 +20,10 @@ public class DeleteSlotService
         _bookings = bookings;
     }
 
-    public async Task Handle(DeleteSlotCommand command, CancellationToken ct)
+    public async Task HandleAsync(DeleteSlotCommand command, CancellationToken ct)
     {
         var slot = await _slots.GetByIdAsync(command.slotId, ct)
-            ?? throw new ArgumentNullException($"Не существует слота с id {command.slotId}");
+            ?? throw new KeyNotFoundException($"Не существует слота с id {command.slotId}");
         
         var bookings = await _bookings.GetBySlotIdAsync(command.slotId, ct);
         

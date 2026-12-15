@@ -1,4 +1,5 @@
-﻿using Application.Converters;
+﻿using Application.Common;
+using Application.Converters;
 using Application.DTO;
 using Application.Querries;
 using Domain.Aggregates;
@@ -12,7 +13,7 @@ using System.Threading.Tasks;
 
 namespace Application.Services;
 
-public class GetUserEventsService
+public class GetUserEventsService: IReturnService<GetUserEventsQuery, IEnumerable<ShortEventInfoDto>>
 {
     private IUserRepository _users;
     private ISlotRepository _slots;
@@ -27,21 +28,21 @@ public class GetUserEventsService
         _bookings = bookings;
     }
 
-    public async Task<IEnumerable<ShortEventInfoDto>> Handle(GetUserEventsQuery query, CancellationToken ct)
+    public async Task<IEnumerable<ShortEventInfoDto>> HandleAsync(GetUserEventsQuery query, CancellationToken ct)
     {
         var user = await _users.GetByIdAsync(query.userId, ct)
-            ?? throw new ArgumentException($"Не существует юзера с id {query.userId}");
+            ?? throw new KeyNotFoundException($"Нет пользователя с id {query.userId}");
         var events = await _events.GetByGroupIdAsync(user.GroupId, ct);
 
         var result = new List<ShortEventInfoDto>();
      
-
         foreach (var e in events)
         {
             if (e.Status != StudyEventStatus.Active)
                 continue;
 
-            var owner = await _users.GetByIdAsync(e.OwnerId, ct);
+            var owner = await _users.GetByIdAsync(e.OwnerId, ct)
+                ?? throw new KeyNotFoundException($"Нет пользователя с id {e.OwnerId}");
             var slots = await _slots.GetByEventIdAsync(e.Id, ct);
             var bookingTasks = slots.Select(slot => _bookings.GetBySlotIdAsync(slot.Id, ct));
             var bookings = new List<IEnumerable<Booking>>();

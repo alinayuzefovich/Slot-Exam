@@ -30,7 +30,7 @@ public class UsersController : ControllerBase
     [HttpGet]
     [ProducesResponseType(typeof(UserDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetMyProfile(CancellationToken ct)
-        => Ok(await _getUser.Handle(new GetUserQuery(this.GetCurrentUserId()), ct));
+        => Ok(await _getUser.HandleAsync(new GetUserQuery(this.GetCurrentUserId()), ct));
 
     // PATCH: api/me
     [HttpPatch]
@@ -48,7 +48,7 @@ public class UsersController : ControllerBase
     [HttpGet("events")]
     [ProducesResponseType(typeof(IEnumerable<ShortEventInfoDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetMyEvents(CancellationToken ct)
-        => Ok(await _ownerEvents.Handle(new GetOwnerEventsQuery(this.GetCurrentUserId()), ct));
+        => Ok(await _ownerEvents.HandleAsync(new GetOwnerEventsQuery(this.GetCurrentUserId()), ct));
 
     // GET: api/me/bookings
     [HttpGet("bookings")]

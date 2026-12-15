@@ -8,23 +8,22 @@ using System.Reflection.Metadata;
 using System.Text;
 using System.Threading.Tasks;
 using Application.DTO;
+using Application.Common;
 
 namespace Application.Services;
 
-public class GetBookingsByEventService
+public class GetBookingsByEventService: IReturnService<GetBookingsByEventQuery, IEnumerable<BookingDto>>
 {
     private IBookingRepository _bookings;
-    private IStudyEventRepository _events;
     private ISlotRepository _slots;
 
-    public GetBookingsByEventService(ISlotRepository slots, IStudyEventRepository events, IBookingRepository bookings)
+    public GetBookingsByEventService(ISlotRepository slots, IBookingRepository bookings)
     {
         _slots = slots;
         _bookings = bookings;
-        _events = events;
     }
 
-    public async Task<IEnumerable<BookingDto>> Handle(GetBookingsByEventQuery query, CancellationToken ct)
+    public async Task<IEnumerable<BookingDto>> HandleAsync(GetBookingsByEventQuery query, CancellationToken ct)
     {
         var slots = await _slots.GetByEventIdAsync(query.eventId, ct);
         var bookingsBySlot = slots.ToDictionary(slot => slot, slot => _bookings.GetBySlotIdAsync(slot.Id, ct));

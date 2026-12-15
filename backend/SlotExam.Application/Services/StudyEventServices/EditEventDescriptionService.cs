@@ -1,4 +1,5 @@
 ﻿using Application.Commands;
+using Application.Common;
 using Application.DTO;
 using Domain.Repositories;
 using System;
@@ -10,7 +11,7 @@ using System.Threading.Tasks;
 
 namespace Application.Services;
 
-public class EditEventDescriptionService
+public class EditEventDescriptionService: INoReturnService<EditEventDescriptionCommand>
 {
     private IStudyEventRepository _events;
 
@@ -19,10 +20,10 @@ public class EditEventDescriptionService
         _events = events;
     }
 
-    public async Task Handle(EditEventDescriptionCommand command, CancellationToken ct)
+    public async Task HandleAsync(EditEventDescriptionCommand command, CancellationToken ct)
     {
         var e = await _events.GetByIdAsync(command.eventId, ct)
-            ?? throw new Exception();
+            ?? throw new KeyNotFoundException($"Нет события с id {command.eventId}");
 
         var newDescription = new EventDescription(command.title, command.descriprion, command.type, 
             new Address(command.city, command.street, command.houseNumber));

@@ -1,4 +1,5 @@
-﻿using Application.DTO;
+﻿using Application.Common;
+using Application.DTO;
 using Application.Querries;
 using Domain.Repositories;
 using System;
@@ -10,7 +11,7 @@ using System.Threading.Tasks;
 
 namespace Application.Services;
 
-public class GetGroupsByUniversityService
+public class GetGroupsByUniversityService: IReturnService<GetGroupsByUniversityQuery, IEnumerable<GroupDto>>
 {
     private IGroupRepository _groups;
     private IUniversityRepository _universities;
@@ -21,7 +22,7 @@ public class GetGroupsByUniversityService
         _universities = universities;
     }
 
-    public async Task<IEnumerable<GroupDto>> Handle(GetGroupsByUniversityQuery query, CancellationToken ct)
+    public async Task<IEnumerable<GroupDto>> HandleAsync(GetGroupsByUniversityQuery query, CancellationToken ct)
     {
         var groups = await _groups.GetByUniversityIdAsync(query.universityId, ct);
         var result = new List<GroupDto>();
@@ -29,7 +30,7 @@ public class GetGroupsByUniversityService
         foreach (var group in groups)
         {
             var university = await _universities.GetByIdAsync(group.UniversityId, ct)
-                ?? throw new Exception("");
+                ?? throw new KeyNotFoundException($"Нет универститеа с id {group.UniversityId}");
 
 
             result.Add(new GroupDto(group.Id, group.Name, university.Name));

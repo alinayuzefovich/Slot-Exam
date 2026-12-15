@@ -19,10 +19,10 @@ public class UniversitiesController : ControllerBase
 
     // GET: api/universities
     [HttpGet]
-    public async Task<IActionResult> GetAll(CancellationToken ct) => Ok(await _all.Handle(ct));
+    public async Task<IActionResult> GetAll(CancellationToken ct) => Ok(await _all.HandleAsync(ct));
 
     // GET: api/universities/{id}/groups
     [HttpGet("{id:guid}/groups")]
     public async Task<IActionResult> GetGroups(Guid id, CancellationToken ct)
-        => Ok(await _groups.Handle(new GetGroupsByUniversityQuery(id), ct));
+        => Ok(await _groups.HandleAsync(new GetGroupsByUniversityQuery(id), ct));
 }

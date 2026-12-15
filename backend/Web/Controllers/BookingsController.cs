@@ -25,7 +25,7 @@ public class BookingsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> CancelBooking(Guid id, CancellationToken ct)
     {
-        await _delete.Handle(new DeleteBookingCommand(id), ct);
+        await _delete.HandleAsync(new DeleteBookingCommand(id), ct);
         return NoContent();
     }
 
@@ -33,7 +33,7 @@ public class BookingsController : ControllerBase
     [HttpPost("{id:guid}/reschedule")]
     public async Task<IActionResult> RescheduleBooking(Guid id, [FromBody] RescheduleRequest request, CancellationToken ct)
     {
-        var newBookingId = await _reschedule.Handle(new RescheduleBookingCommand(id, request.NewSlotId), ct);
+        var newBookingId = await _reschedule.HandleAsync(new RescheduleBookingCommand(id, request.NewSlotId), ct);
         return Ok(new { bookingId = newBookingId });
     }
 }

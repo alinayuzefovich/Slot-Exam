@@ -26,14 +26,14 @@ public class SlotsController : ControllerBase
     [HttpPatch("{id:guid}")]
     [ProducesResponseType(typeof(ShortSlotDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> UpdateSlot(Guid id, [FromBody] EditSlotRequest r, CancellationToken ct)
-        => Ok(await _edit.Handle(new EditSlotCommand(id, r.StartTime, r.EndTime, r.Capacity, r.Classroom), ct));
+        => Ok(await _edit.HandleAsync(new EditSlotCommand(id, r.StartTime, r.EndTime, r.Capacity, r.Classroom), ct));
 
     // DELETE: api/slots/{id}
     [HttpDelete("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> DeleteSlot(Guid id, CancellationToken ct)
     {
-        await _delete.Handle(new DeleteSlotCommand(id), ct);
+        await _delete.HandleAsync(new DeleteSlotCommand(id), ct);
         return NoContent();
     }
 

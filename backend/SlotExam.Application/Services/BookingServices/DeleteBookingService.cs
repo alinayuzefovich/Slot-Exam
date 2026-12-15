@@ -1,4 +1,5 @@
-﻿using Domain.Repositories;
+﻿using Application.Common;
+using Domain.Repositories;
 using SlotExam.Application;
 using System;
 using System.Collections.Generic;
@@ -8,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace Application.Services;
 
-public class DeleteBookingService
+public class DeleteBookingService: INoReturnService<DeleteBookingCommand>
 {
     private IBookingRepository _bookings;
     private ISlotRepository _slots;
@@ -21,16 +22,17 @@ public class DeleteBookingService
         _events = events;
     }
 
-    public async Task Handle(DeleteBookingCommand command, CancellationToken ct)
+    public async Task HandleAsync(DeleteBookingCommand command, CancellationToken ct)
     {
         var booking = await _bookings.GetByIdAsync(command.bookingId, ct)
-            ?? throw new ArgumentException($"Нет записа с id {command.bookingId}");
+            ?? throw new KeyNotFoundException($"Нет записи с id {command.bookingId}");
         var slot = await _slots.GetByIdAsync(booking.SlotId, ct)
-            ?? throw new Exception();
-        var e = await _events.GetByIdAsync(slot.StudyEventId, ct);
+            ?? throw new KeyNotFoundException($"Нет слота с id {booking.SlotId}");
+        var e = await _events.GetByIdAsync(slot.StudyEventId, ct)
+            ?? throw new KeyNotFoundException($"Нет события с id {slot.StudyEventId}");
 
         if ((slot.StartTime - DateTime.UtcNow).TotalHours < e.Description.DeadlineHours)
-            throw new Exception("Нельзя отменить бронь после истечения дедлайна");
+            throw new InvalidOperationException("Нельзя отменить бронь после истечения дедлайна");
 
         slot.CancelBooking();
 
