@@ -72,7 +72,7 @@ export function Published({
               Поделиться
             </button>
           </div>
-          <small className="muted">Демоссылка работает в этом браузере.</small>
+          {typeof event.id === "number" && <small className="muted">Демоссылка работает в этом браузере.</small>}
         </div>
         {message && (
           <p className="success-panel" role="status">

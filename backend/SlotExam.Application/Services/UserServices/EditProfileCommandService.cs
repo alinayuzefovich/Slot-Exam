@@ -1,4 +1,4 @@
-﻿using Domain.Repositories;
+using Domain.Repositories;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -37,12 +37,13 @@ public class EditProfileCommandService: INoReturnService<EditProfileCommand>
         var groups = await _groups.GetByUniversityIdAsync(university.Id, ct);
         var group = groups.FirstOrDefault(g => g.Name == command.groupName);
 
-        if (group is null)
+        if (group is null && !(user.IsCreator && string.IsNullOrWhiteSpace(command.groupName)))
             throw new KeyNotFoundException($"Нет группы с названием {command.groupName} в вузе {university.Name}");
         
 
         user.SetFullName(fullName);
-        user.SetGroupId(group.Id);
+        user.SetAffiliation(university.Id, group?.Id);
+        user.IsNotificationsEnabled = command.isNotificationsEnabled;
 
         await _users.UpdateAsync(user, ct);
     }

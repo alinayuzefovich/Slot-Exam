@@ -1,10 +1,11 @@
+import { nextDemoId, type EntityId } from "../types/entityId.ts";
 import { events } from "../mocks/events.ts";
 import { initialSlots } from "../mocks/slots.ts";
 import type { Event } from "../types/event.ts";
 import type { Slot } from "../types/slot.ts";
 export type Booking = {
-  id: number;
-  slotId: number;
+  id: EntityId;
+  slotId: EntityId;
   name: string;
   mine: boolean;
   status: "active" | "cancelled";
@@ -26,16 +27,28 @@ export type Data = {
   slots: Slot[];
   bookings: Booking[];
   profile: Profile;
-  owned: number[];
-  helpers?: { id: number; eventId: number; name: string }[];
+  owned: EntityId[];
+  visible?: EntityId[];
+  accountId?: string;
+  needsProfile?: boolean;
+  helpers?: { id: number; eventId: EntityId; name: string }[];
 };
 export const storageKey = "slot-exam.figma-demo.v1";
 // A fixed, visible demo clock keeps the November designs interactive after their dates pass.
 export const demoNow = Date.parse("2026-11-10T07:00:00Z");
+export const dataNow = (data: Data) => data.accountId ? Date.now() : demoNow;
+
+export function defaultScheduleDate(data: Data) {
+  if (!data.accountId) return "2026-11-25";
+  const date = new Date();
+  date.setDate(date.getDate() + 1);
+  return date.toLocaleDateString("en-CA");
+}
+
 export function seed(): Data {
   const bookings: Booking[] = initialSlots.flatMap((s) =>
     Array.from({ length: s.booked }, (_, n) => ({
-      id: s.id * 100 + n,
+      id: Number(s.id) * 100 + n,
       slotId: s.id,
       name: ["Иванов А.", "Петрова М.", "Сидоров К."][n % 3],
       mine: false,
@@ -95,6 +108,7 @@ export function restore(raw: string | null): Data {
           Number.isFinite(Date.parse(s.endAt)) &&
           Number.isInteger(s.capacity) &&
           s.capacity > 0 &&
+          (s.classroom === undefined || typeof s.classroom === "string") &&
           Date.parse(s.endAt) > Date.parse(s.startAt),
       ) ||
       !d.bookings.every(
@@ -112,6 +126,7 @@ export function restore(raw: string | null): Data {
   }
 }
 export function countedSlots(d: Data): Slot[] {
+  if (d.accountId) return d.slots.filter((s) => !s.deleted);
   return d.slots
     .filter((s) => !s.deleted)
     .map((s) => ({
@@ -130,12 +145,12 @@ export function canModify(d: Data, b: Booking): boolean {
     !!e &&
     e.status !== "cancelled" &&
     b.status === "active" &&
-    Date.parse(s.startAt) > demoNow &&
+    Date.parse(s.startAt) > dataNow(d) &&
     (e.cancelDeadlineHours === null ||
-      Date.parse(s.startAt) - demoNow >= e.cancelDeadlineHours * 3600000)
+      Date.parse(s.startAt) - dataNow(d) >= e.cancelDeadlineHours * 3600000)
   );
 }
-export function book(d: Data, slotId: number, movingId?: number): Data {
+export function book(d: Data, slotId: EntityId, movingId?: EntityId): Data {
   const s = countedSlots(d).find((s) => s.id === slotId);
   if (s && d.events.find((e) => e.id === s.eventId)?.status === "cancelled")
     throw new Error("Мероприятие отменено");
@@ -169,7 +184,7 @@ export function book(d: Data, slotId: number, movingId?: number): Data {
     : [
         ...d.bookings,
         {
-          id: Math.max(0, ...d.bookings.map((b) => b.id)) + 1,
+          id: nextDemoId(d.bookings),
           slotId,
           name: d.profile.fullName || "Вы",
           mine: true,
@@ -178,7 +193,7 @@ export function book(d: Data, slotId: number, movingId?: number): Data {
       ];
   return { ...d, bookings };
 }
-export function assertOwner(d: Data, eventId: number) {
+export function assertOwner(d: Data, eventId: EntityId) {
   if (
     !d.owned.includes(eventId) ||
     d.profile.role !== "teacher" ||
@@ -187,7 +202,7 @@ export function assertOwner(d: Data, eventId: number) {
     throw new Error("Нет прав организатора");
 }
 // Keep archived slots so a cancelled booking still has its date and event in history.
-export function deleteSlot(d: Data, id: number): Data {
+export function deleteSlot(d: Data, id: EntityId): Data {
   const slot = d.slots.find((s) => s.id === id && !s.deleted);
   if (!slot) throw new Error("Слот не найден");
   assertOwner(d, slot.eventId);
@@ -205,7 +220,7 @@ export function deleteSlot(d: Data, id: number): Data {
     ),
   };
 }
-export function cancelEvent(d: Data, id: number): Data {
+export function cancelEvent(d: Data, id: EntityId): Data {
   assertOwner(d, id);
   return {
     ...d,
@@ -224,7 +239,7 @@ export function cancelEvent(d: Data, id: number): Data {
     ),
   };
 }
-export function cancel(d: Data, id: number, organizer = false): Data {
+export function cancel(d: Data, id: EntityId, organizer = false): Data {
   const b = d.bookings.find((b) => b.id === id);
   if (
     !b ||
@@ -254,7 +269,7 @@ export type Day = {
   gap: number;
   capacity: number;
 };
-export function generateSlots(days: Day[], eventId = 0, firstId = 1): Slot[] {
+export function generateSlots(days: Day[], eventId: EntityId = 0, firstId = 1, now = demoNow): Slot[] {
   if (!days.length || days.length > 31)
     throw new Error("Добавьте от 1 до 31 дня");
   const result: Slot[] = [];
@@ -264,7 +279,7 @@ export function generateSlots(days: Day[], eventId = 0, firstId = 1): Slot[] {
     if (
       !Number.isFinite(start) ||
       !Number.isFinite(end) ||
-      start <= demoNow ||
+      start <= now ||
       end <= start ||
       !Number.isInteger(d.duration) ||
       d.duration < 5 ||

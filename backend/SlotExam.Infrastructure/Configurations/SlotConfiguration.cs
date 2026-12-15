@@ -1,4 +1,5 @@
 using Domain.Aggregates;
+using Domain.ValueTypes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -21,7 +22,7 @@ public class SlotConfiguration : IEntityTypeConfiguration<Slot>
 
         builder.OwnsOne(s => s.Location, l =>
         {
-            l.Property(x => x.ClassRoom).HasColumnName("classroom").HasMaxLength(20);
+            l.Property(x => x.ClassRoom).HasColumnName("classroom").HasMaxLength(Location.ClassroomMaxLength);
 
             l.OwnsOne(x => x.Address, a =>
             {

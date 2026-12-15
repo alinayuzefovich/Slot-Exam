@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 public abstract class AggregateRoot: Entity
 {
-    private readonly List<IDomainEvent> events;
+    private readonly List<IDomainEvent> events = new();
 
     public IReadOnlyCollection<IDomainEvent> Events => events;
 

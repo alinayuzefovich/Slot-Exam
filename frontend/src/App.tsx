@@ -1,6 +1,10 @@
 import { ThemedIcon } from "./components/ThemedIcon/ThemedIcon";
 import { useEffect, useRef, useState } from "react";
 import { initData } from "@telegram-apps/sdk";
+import { ApiError } from "./api/client";
+import { api, rawInitData } from "./api/config";
+import { changeSchedule, eventPayload, loadLiveData, profilePayload, slotPayload } from "./api/liveData";
+import { parseId, type EntityId } from "./types/entityId";
 import type { TelegramContext } from "./telegram/init";
 import { EventDetailsPage } from "./pages/EventDetailsPage/EventDetailsPage";
 import { EventSlotsPage } from "./pages/EventSlotsPage/EventSlotsPage";
@@ -22,6 +26,7 @@ import {
   book,
   cancel,
   countedSlots,
+  dataNow,
   restore,
   storageKey,
   type Data,
@@ -34,25 +39,30 @@ import bookmarkIcon from "./assets/icons/bookmark-active.svg";
 import calendarEmpty from "./assets/icons/calendar-empty.svg";
 import "./styles/application.css";
 import "./styles/design.css";
+function invitation() {
+  const params = new URLSearchParams(location.search);
+  const code = params.get("startapp") ?? params.get("tgWebAppStartParam") ?? initData.startParam()
+    ?? new URLSearchParams(rawInitData()).get("start_param");
+  return code?.startsWith("event_") ? code : undefined;
+}
+
 type Route = {
   page: string;
-  eventId?: number;
-  slotId?: number;
-  bookingId?: number;
+  eventId?: EntityId;
+  slotId?: EntityId;
+  bookingId?: EntityId;
   role?: "student" | "teacher";
 };
 function readRoute(): Route {
   const p = new URLSearchParams(location.hash.slice(1));
-  const invite =
-    new URLSearchParams(location.search).get("startapp") ??
-    initData.startParam();
-  if (!p.has("page") && /^event_[1-9]\d*$/.test(invite ?? ""))
-    return { page: "details", eventId: Number(invite!.slice(6)) };
+  const eventId = parseId(invitation()?.slice(6));
+  if (!p.has("page") && eventId !== undefined)
+    return { page: "details", eventId };
   return {
     page: p.get("page") || "events",
-    eventId: Number(p.get("event")) || undefined,
-    slotId: Number(p.get("slot")) || undefined,
-    bookingId: Number(p.get("booking")) || undefined,
+    eventId: parseId(p.get("event")),
+    slotId: parseId(p.get("slot")),
+    bookingId: parseId(p.get("booking")),
     role: p.get("role") === "teacher" ? "teacher" : "student",
   };
 }
@@ -64,15 +74,19 @@ function loadData() {
   }
 }
 export default function App({ telegram }: { telegram: TelegramContext }) {
-  const [data, setData] = useState(loadData),
+  const [liveData, setLiveData] = useState<Data>();
+  const [loadError, setLoadError] = useState("");
+  const [retry, setRetry] = useState(0);
+  const [demoData, setData] = useState<Data | undefined>(() => api ? undefined : loadData()),
     [route, setRoute] = useState(() =>
-      telegram.mode === "unavailable" && !location.hash
+      !api && telegram.mode === "unavailable" && !location.hash
         ? ({ page: "auth-error" } as Route)
         : readRoute(),
     ),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
     [storageError, setStorageError] = useState(() => {
+      if (api) return false;
       try {
         localStorage.getItem(storageKey);
         return false;
@@ -80,11 +94,62 @@ export default function App({ telegram }: { telegram: TelegramContext }) {
         return true;
       }
     }),
-    [join, setJoin] = useState(false),
-    [code, setCode] = useState(""),
     [notice, setNotice] = useState("");
   const lock = useRef(false);
+  const data = (api ? liveData : demoData)!;
+  const refresh = useRef<AbortController | null>(null);
+  const loaded = !!liveData;
   useEffect(() => {
+    if (!api || !loaded || loadError) return;
+    function updateOnReturn() {
+      if (!api || lock.current || document.visibilityState !== "visible") return;
+      refresh.current?.abort();
+      const controller = new AbortController();
+      refresh.current = controller;
+      void loadLiveData(api, controller.signal).then((snapshot) => {
+        if (!controller.signal.aborted) setLiveData(snapshot);
+      }).catch((e) => {
+        if (!controller.signal.aborted && e instanceof ApiError && e.status === 401)
+          setLoadError(e.message);
+      });
+    }
+    function onVisibilityChange() {
+      if (document.visibilityState === "visible") updateOnReturn();
+    }
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => {
+      refresh.current?.abort();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
+  }, [loaded, loadError]);
+  const [pendingInvite] = useState(() => api ? invitation() : undefined);
+  useEffect(() => {
+    if (!api) return;
+    const controller = new AbortController();
+    async function load() {
+      if (!api) return;
+      try {
+        if (pendingInvite) {
+          try {
+            await api.join(pendingInvite, controller.signal);
+          } catch (e) {
+            if (!(e instanceof ApiError) || ![400, 404].includes(e.status)) throw e;
+          }
+        }
+        const snapshot = await loadLiveData(api, controller.signal);
+        if (!controller.signal.aborted) {
+          setLiveData(snapshot);
+          setLoadError("");
+        }
+      } catch (e) {
+        if (!controller.signal.aborted) setLoadError((e as Error).message);
+      }
+    }
+    void load();
+    return () => controller.abort();
+  }, [retry, pendingInvite]);
+  useEffect(() => {
+    if (api) return;
     try {
       if (!localStorage.getItem(storageKey))
         localStorage.setItem(storageKey, JSON.stringify(data));
@@ -101,7 +166,7 @@ export default function App({ telegram }: { telegram: TelegramContext }) {
     return () => window.removeEventListener("hashchange", pop);
   }, []);
   useEffect(() => {
-    if (route.page !== "auth") return;
+    if (api || route.page !== "auth") return;
     // This demo has no authentication server. Keep the loading/error flow recoverable.
     const timer = window.setTimeout(() => {
       history.replaceState({ slotExam: true }, "", "#page=auth-error");
@@ -142,6 +207,45 @@ export default function App({ telegram }: { telegram: TelegramContext }) {
     }
     setData(d);
   }
+  async function mutate<T>(write: (service: NonNullable<typeof api>) => Promise<T>): Promise<T> {
+    if (!api || lock.current) throw new Error("Запрос ещё выполняется");
+    lock.current = true;
+    refresh.current?.abort();
+    setBusy(true);
+    try {
+      const result = await write(api);
+      try {
+        setLiveData(await loadLiveData(api));
+      } catch {
+        setLoadError("Изменения сохранены. Не удалось обновить данные.");
+      }
+      return result;
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 401) setLoadError(e.message);
+      throw e;
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
+  }
+
+  if (api && (!data || loadError)) {
+    return (
+      <main className="app-shell">
+        <AuthStatus
+          failed={!!loadError}
+          message={loadError || undefined}
+          onRetry={() => {
+            setLoadError("");
+            setLiveData(undefined);
+            setRetry((value) => value + 1);
+          }}
+        />
+      </main>
+    );
+  }
+
+  const mustFillProfile = api && data.needsProfile;
   const slots = countedSlots(data),
     event = data.events.find((e) => e.id === route.eventId),
     eventSlots = slots.filter((s) => s.eventId === event?.id),
@@ -162,38 +266,39 @@ export default function App({ telegram }: { telegram: TelegramContext }) {
   };
   async function confirm() {
     if (lock.current || !selected) return;
-    lock.current = true;
-    setBusy(true);
     setError("");
     try {
-      await new Promise((r) => setTimeout(r, 180));
-      const d = book(
-        storageError ? data : loadData(),
-        selected.id,
-        route.bookingId,
-      );
-      save(d);
+      if (api) {
+        await mutate((api) => route.bookingId === undefined
+          ? api.book(selected!.id)
+          : api.reschedule(route.bookingId, selected!.id));
+      } else {
+        save(book(storageError ? data : loadData(), selected.id, route.bookingId));
+      }
       navigate(
         { page: "success", eventId: selected.eventId, slotId: selected.id },
         true,
       );
     } catch (e) {
-      if (!storageError) setData(loadData());
-      if ((e as Error).message.includes("SLOT_FULL"))
+      if (!api && !storageError) setData(loadData());
+      if ((e as Error).message.includes("SLOT_FULL")) {
+        if (api) {
+          try {
+            setLiveData(await loadLiveData(api));
+          } catch {
+            setLoadError("Не удалось обновить расписание");
+          }
+        }
         navigate({ ...route, page: "conflict" }, true);
-      else setError((e as Error).message);
-    } finally {
-      lock.current = false;
-      setBusy(false);
+      } else setError((e as Error).message);
     }
   }
   const owner = data.profile.role === "teacher" && data.profile.verified;
-  const rootPage = ["events", "bookings", "organizer", "profile"].includes(
-    route.page,
-  );
+  const rootPage = !mustFillProfile && ["events", "bookings", "organizer", "profile"].includes(route.page);
+  const showOnboarding = mustFillProfile || route.page === "onboarding";
   let body;
   if (
-    [
+    !mustFillProfile && [
       "details",
       "slots",
       "confirm",
@@ -207,13 +312,13 @@ export default function App({ telegram }: { telegram: TelegramContext }) {
     body = (
       <section className="page">
         <h1>Мероприятие не найдено</h1>
-        <p>Проверьте код приглашения или вернитесь к списку.</p>
+        <p>Откройте актуальную ссылку-приглашение или вернитесь к списку.</p>
         <button className="primary-button" onClick={back}>
           К мероприятиям
         </button>
       </section>
     );
-  else if (route.page === "auth" || route.page === "auth-error")
+  else if (!api && (route.page === "auth" || route.page === "auth-error"))
     body = (
       <AuthStatus
         failed={route.page === "auth-error"}
@@ -221,9 +326,9 @@ export default function App({ telegram }: { telegram: TelegramContext }) {
         onDemo={back}
       />
     );
-  else if (route.page === "welcome")
+  else if (!api && route.page === "welcome")
     body = <Welcome onContinue={() => navigate({ page: "role" })} />;
-  else if (route.page === "role")
+  else if (!api && route.page === "role")
     body = (
       <RoleSelect
         value={data.profile.role}
@@ -231,10 +336,10 @@ export default function App({ telegram }: { telegram: TelegramContext }) {
         onContinue={(role) => navigate({ page: "onboarding", role })}
       />
     );
-  else if (["profile", "onboarding"].includes(route.page))
+  else if (showOnboarding || route.page === "profile")
     body = (
       <>
-        {route.page === "onboarding" && (
+        {showOnboarding && !api && (
           <section className="page">
             <h1>Мероприятия</h1>
             <p className="muted">Всё, к чему вам дали доступ по ссылке</p>
@@ -248,30 +353,30 @@ export default function App({ telegram }: { telegram: TelegramContext }) {
           </section>
         )}
         <Account
-          key={route.page}
-          onboarding={route.page === "onboarding"}
+          key={showOnboarding ? "onboarding" : route.page}
+          onboarding={showOnboarding}
+          catalog={api}
+          busy={busy}
           profile={{
             ...data.profile,
             role:
-              route.page === "onboarding"
+              !api && route.page === "onboarding"
                 ? (route.role ?? data.profile.role)
                 : data.profile.role,
           }}
           telegramId={telegram.userInfo?.id}
           onBack={back}
-          onRole={() => navigate({ page: "role" })}
-          onJoin={() => {
-            setJoin(true);
-            setError("");
-          }}
-          onWelcome={() => navigate({ page: "welcome" })}
+          onRole={api ? undefined : () => navigate({ page: "role" })}
+          onWelcome={api ? undefined : () => navigate({ page: "welcome" })}
           onOrganizer={
-            owner ? () => navigate({ page: "organizer" }) : undefined
+            !api && owner ? () => navigate({ page: "organizer" }) : undefined
           }
-          onSave={(p) => {
-            save({ ...data, profile: p });
-            if (route.page === "onboarding") {
-              navigate({ page: p.role === "teacher" ? "organizer" : "events" });
+          onSave={async (p) => {
+            if (api) await mutate((api) => api.updateProfile(profilePayload(p)));
+            else save({ ...data, profile: p });
+            if (showOnboarding) {
+              navigate(api && route.page === "details" && event
+                ? route : { page: p.role === "teacher" ? "organizer" : "events" });
               setNotice("Профиль сохранён");
             }
           }}
@@ -283,9 +388,19 @@ export default function App({ telegram }: { telegram: TelegramContext }) {
       <Creator
         data={data}
         onBack={() => navigate({ page: "organizer" })}
-        onSave={(d, id) => {
-          save(d);
-          navigate({ page: "published", eventId: id });
+        onSave={async (d, id, requestId) => {
+          if (api) {
+            const event = d.events.find((event) => event.id === id)!;
+            const result = await mutate((api) => api.create({
+              ...eventPayload(event),
+              requestId,
+              slots: d.slots.filter((slot) => slot.eventId === id).map(slotPayload),
+            }));
+            navigate({ page: "published", eventId: result.id });
+          } else {
+            save(d);
+            navigate({ page: "published", eventId: id });
+          }
         }}
       />
     ) : (
@@ -304,7 +419,13 @@ export default function App({ telegram }: { telegram: TelegramContext }) {
       <Manage
         data={data}
         eventId={event.id}
-        onChange={save}
+        onChange={async (next, action) => {
+          if (api) {
+            if (!action) throw new Error("Действие недоступно");
+            await mutate((api) => changeSchedule(api, action));
+          } else save(next);
+        }}
+        busy={busy}
         onBack={() => navigate({ page: "organizer" })}
       />
     );
@@ -331,6 +452,7 @@ export default function App({ telegram }: { telegram: TelegramContext }) {
         event={event}
         slots={eventSlots}
         bookedSlot={mySlot}
+        now={api ? dataNow(data) : undefined}
         onBack={back}
         onChooseTime={() => navigate({ page: "slots", eventId: event.id })}
       />
@@ -390,6 +512,7 @@ export default function App({ telegram }: { telegram: TelegramContext }) {
           slots={eventSlots}
           bookedSlotId={mySlot?.id}
           moving={!!route.bookingId}
+          now={dataNow(data)}
           selectedSlotId={selected?.id}
           onBack={() => navigate({ page: "details", eventId: event.id })}
           onSelectSlot={(slotId) =>
@@ -405,6 +528,7 @@ export default function App({ telegram }: { telegram: TelegramContext }) {
           <BookingConfirmSheet
             event={event}
             slot={selected}
+            demo={!api}
             moving={!!route.bookingId}
             busy={busy}
             error={error}
@@ -424,6 +548,7 @@ export default function App({ telegram }: { telegram: TelegramContext }) {
       <BookingSuccessPage
         event={event}
         slot={selected}
+        demo={!api}
         onOpenBookings={() => navigate({ page: "bookings" })}
         onOpenEvent={() => navigate({ page: "details", eventId: event.id })}
       />
@@ -467,11 +592,13 @@ export default function App({ telegram }: { telegram: TelegramContext }) {
             </p>
             <button
               className="danger-button solid-danger"
-              onClick={() => {
+              disabled={busy}
+              onClick={async () => {
+                if (lock.current || route.bookingId === undefined) return;
+                setError("");
                 try {
-                  save(
-                    cancel(storageError ? data : loadData(), route.bookingId!),
-                  );
+                  if (api) await mutate((api) => api.cancel(route.bookingId!));
+                  else save(cancel(storageError ? data : loadData(), route.bookingId));
                   navigate({ page: "bookings" }, true);
                   setNotice("Запись отменена, место освобождено");
                 } catch (e) {
@@ -506,10 +633,10 @@ export default function App({ telegram }: { telegram: TelegramContext }) {
       </section>
     );
   else {
-    const organizer = route.page === "organizer";
+    const organizer = owner && (route.page === "organizer" || !!api && route.page === "events");
     const shown = organizer
       ? data.events.filter((e) => data.owned.includes(e.id))
-      : data.events.filter((e) => e.status !== "cancelled");
+      : data.events.filter((e) => (!data.visible || data.visible.includes(e.id)) && e.status !== "cancelled");
     body = (
       <section className="page events-page">
         <h1>{organizer ? "Мои мероприятия" : "Мероприятия"}</h1>
@@ -546,6 +673,7 @@ export default function App({ telegram }: { telegram: TelegramContext }) {
             <div key={e.id}>
               <EventCard
                 organizer={organizer}
+                now={api ? dataNow(data) : undefined}
                 event={e}
                 slots={slots.filter((s) => s.eventId === e.id)}
                 bookedSlotId={
@@ -649,41 +777,6 @@ export default function App({ telegram }: { telegram: TelegramContext }) {
             Профиль
           </button>
         </nav>
-      )}
-      {join && (
-        <Modal title="Код приглашения" onClose={() => setJoin(false)}>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              const id = Number(code.replace(/^event_/, ""));
-              if (!data.events.some((e) => e.id === id)) {
-                setError("Мероприятие не найдено. Проверьте код.");
-                return;
-              }
-              setJoin(false);
-              navigate({ page: "details", eventId: id });
-            }}
-          >
-            <label>
-              Код от преподавателя
-              <input
-                required
-                value={code}
-                onChange={(e) => setCode(e.target.value)}
-                placeholder="event_1"
-              />
-            </label>
-            {error && <p role="alert">{error}</p>}
-            <button className="primary-button">Открыть мероприятие</button>
-            <button
-              type="button"
-              className="secondary-button"
-              onClick={() => setJoin(false)}
-            >
-              Назад
-            </button>
-          </form>
-        </Modal>
       )}
     </main>
   );

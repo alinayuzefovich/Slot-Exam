@@ -10,6 +10,7 @@ import styles from "./BookingSuccessPage.module.css";
 type Props = {
   event: Event;
   slot: Slot;
+  demo?: boolean;
   onOpenBookings: () => void;
   onOpenEvent: () => void;
 };
@@ -17,6 +18,7 @@ type Props = {
 export function BookingSuccessPage({
   event,
   slot,
+  demo,
   onOpenBookings,
   onOpenEvent,
 }: Props) {
@@ -36,9 +38,9 @@ export function BookingSuccessPage({
           <h1 ref={headingRef} tabIndex={-1}>
             Вы записаны
           </h1>
-          <p>Запись сохранена в этом браузере. Это локальная демонстрация.</p>
+          {demo && <p>Запись сохранена в этом браузере.</p>}
         </div>
-        <BookingSummary event={event} slot={slot} confirmed />
+        <BookingSummary event={event} slot={slot} confirmed demo={demo} />
       </div>
       <div className={screen.actions}>
         <button

@@ -12,6 +12,7 @@ import {
   groupSlotsByDay,
 } from "../../lib/formatDateTime";
 import type { Event } from "../../types/event";
+import { slotLocation } from "../../lib/slotLocation";
 import type { Slot } from "../../types/slot";
 import screen from "../../styles/event-screen.module.css";
 import styles from "./EventDetailsPage.module.css";
@@ -20,6 +21,7 @@ type Props = {
   event: Event;
   slots: Slot[];
   bookedSlot?: Slot;
+  now?: number;
   onBack: () => void;
   onChooseTime: () => void;
 };
@@ -48,12 +50,14 @@ export function EventDetailsPage({
   event,
   slots,
   bookedSlot,
+  now,
   onBack,
   onChooseTime,
 }: Props) {
   const days = groupSlotsByDay(slots);
-  const capacity = slots.reduce((total, slot) => total + slot.capacity, 0);
-  const free = slots.reduce(
+  const upcoming = now === undefined ? slots : slots.filter((slot) => Date.parse(slot.startAt) > now);
+  const capacity = upcoming.reduce((total, slot) => total + slot.capacity, 0);
+  const free = upcoming.reduce(
     (total, slot) => total + Math.max(0, slot.capacity - slot.booked),
     0,
   );
@@ -102,7 +106,7 @@ export function EventDetailsPage({
               );
             })}
           </DetailRow>
-          <DetailRow icon={LocationIcon} label={event.location} />
+          <DetailRow icon={LocationIcon} label={bookedSlot ? slotLocation(bookedSlot, event) : event.location} />
         </div>
 
         <h2 className={styles.sectionTitle}>Описание</h2>

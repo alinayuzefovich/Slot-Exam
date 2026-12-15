@@ -1,74 +1,46 @@
-# Slot-Exam
+# SlotExam
 
-Telegram Mini App для записи студентов на экзамены, лабораторные работы, коллоквиумы и зачёты.
+Telegram Mini App для записи на экзамены, зачёты, коллоквиумы и лабораторные работы. Преподаватель публикует расписание и задаёт аудитории. Студент выбирает время, переносит или отменяет запись в пределах срока, заданного преподавателем.
 
-## Требования
+## Локальный запуск
 
-- Docker Desktop
-- Docker Compose
+Для бэкенда нужен .NET 8 и PostgreSQL. Базу из репозитория можно запустить командой `docker compose up -d db`. Проверьте её готовность командой `docker compose exec db pg_isready -U postgres -d university_booking`. При остановке контейнера через `docker compose down` данные сохраняются в томе `postgres_data`.
 
-## Запуск PostgreSQL
+Перед запуском API задайте переменные окружения.
 
-1. Клонируйте репозиторий и перейдите в его папку.
-2. Запустите базу данных:
+| Переменная | Значение |
+| --- | --- |
+| `ConnectionStrings__Default` | Строка подключения Npgsql. Для локальной базы из Compose — `Host=localhost;Port=5432;Database=university_booking;Username=postgres;Password=postgres`. |
+| `Telegram__BotToken` | Токен бота для проверки входа. Храните его только на стороне API. |
+| `Cors__Origins__0` | Точный адрес фронтенда, например `http://localhost:5173`. |
+| `ASPNETCORE_URLS` | Адрес API, например `http://localhost:8080`. |
 
-   docker compose up -d db
-
-3. Проверьте состояние контейнера:
-
-   docker compose ps
-
-4. Проверьте готовность PostgreSQL:
-
-   docker compose exec db pg_isready -U postgres -d university_booking
-
-Ожидаемый результат: accepting connections.
-
-Подключение к базе данных
-
-Если приложение запущено непосредственно на компьютере, используйте:
-
-postgresql+psycopg://postgres:postgres@localhost:5432/slot_exam
-
-Если приложение запущено внутри Docker Compose, адрес базы данных — db:5432. Строка подключения:
-
-postgresql+psycopg://postgres:postgres@db:5432/slot_exam
-
-
-## Остановка PostgreSQL
-
-Чтобы остановить контейнер, выполните:
-
-docker compose down
-
-Данные сохраняются в Docker volume postgres_data.
-
-Чтобы удалить контейнер и все сохранённые данные базы, выполните:
-
-docker compose down -v
-
-Внимание: эта команда удаляет данные локальной базы.
-
-## Текущий статус
-
-- [x] Локальный PostgreSQL через Docker Compose
-- [ ] Подключение бэкенда
-- [ ] Миграции Alembic
-- [ ] Автоматические проверки GitHub Actions
-- [ ] Деплой бэкенда
-
-
-## Интерфейс SlotExam
-
-Полный интерфейс студента и организатора по макету Figma находится в [`frontend/`](frontend/README.md). Нужен Node.js 24 или новее:
+Примените миграции и запустите API.
 
 ```sh
-cd frontend
-npm ci
-npm run dev
+dotnet run --project backend/Web --no-launch-profile -- --migrate
+dotnet run --project backend/Web --no-launch-profile
 ```
 
-Реализованы 31 экран/состояние: профиль, запись и перенос, история, создание расписания, публикация и управление. Данные пока сохраняются в браузере; серверная интеграция и доставка уведомлений не подключены.
+Запрос `GET /healthz` к готовому серверу вернёт `{"status":"ready"}`. Запуск фронтенда описан в [frontend/README.md](frontend/README.md).
 
+## Вузы, группы и роли
 
-Vercel: Root Directory `frontend`, Framework Vite, Build Command `npm run build`, Output Directory `dist`.
+Добавьте в справочник вузы и группы, доступные при заполнении профиля. Замените имена в примере данными вашей команды.
+
+```sql
+INSERT INTO universities ("Id", "Name")
+VALUES (gen_random_uuid(), 'Название университета')
+ON CONFLICT ("Name") DO NOTHING;
+
+INSERT INTO groups ("Id", "UniversityId", "Name")
+SELECT gen_random_uuid(), "Id", 'Название группы'
+FROM universities WHERE "Name" = 'Название университета'
+ON CONFLICT ("Name") DO NOTHING;
+```
+
+Для выдачи прав организатора найдите пользователя по `"TelegramId"` в таблице `users` после его первого входа и установите `"IsCreator" = true`. При следующем открытии приложения он сможет создавать мероприятия.
+
+## Проверки
+
+`python3 backend/tests/api_smoke.py` проверяет авторизацию, права, публикацию, аудитории, гонку за последнее место, перенос и отмену. Скрипту нужны запущенный API с тестовым `Telegram__BotToken` и отдельная база с применёнными миграциями. Задайте `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER` и при необходимости `PGPASSWORD` для `psql`. Передайте адрес API через `SLOTEXAM_TEST_API`; по умолчанию используется `http://127.0.0.1:5089`.

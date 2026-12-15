@@ -1,4 +1,4 @@
-﻿using Application.Common;
+using Application.Common;
 using Application.Converters;
 using Application.DTO;
 using Application.Querries;
@@ -31,12 +31,11 @@ public class GetUserService: IReturnService<GetUserQuery, UserDto>
         
 
         if (!user.IsProfileCorrect)
-            return new UserDto(query.userId, default(long), null, null, null, true, false);
+            return user.ToUserDto();
 
-        var group = await _groups.GetByIdAsync(user.GroupId, ct) 
-            ?? throw new KeyNotFoundException($"Нет группы с id {user.GroupId}");
-        var university = await _universities.GetByIdAsync(group.UniversityId, ct)
-            ?? throw new KeyNotFoundException($"Нет вуза с id {group.UniversityId}");
+        var group = user.GroupId == Guid.Empty ? null : await _groups.GetByIdAsync(user.GroupId, ct);
+        var universityId = user.UniversityId ?? group?.UniversityId;
+        var university = universityId is Guid id ? await _universities.GetByIdAsync(id, ct) : null;
 
         return user.ToUserDto(group, university);
     }

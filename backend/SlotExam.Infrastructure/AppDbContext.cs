@@ -15,8 +15,18 @@ public class AppDbContext : DbContext
     public DbSet<Group> Groups => Set<Group>();
     public DbSet<StudyEvent> StudyEvents => Set<StudyEvent>();
     
+    public DbSet<EventInvitation> EventInvitations => Set<EventInvitation>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<EventInvitation>(entity =>
+        {
+            entity.ToTable("event_invitations");
+            entity.HasKey(i => new { i.EventId, i.UserId });
+            entity.HasIndex(i => i.UserId);
+            entity.HasOne<StudyEvent>().WithMany().HasForeignKey(i => i.EventId);
+            entity.HasOne<User>().WithMany().HasForeignKey(i => i.UserId);
+        });
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
     }
 }

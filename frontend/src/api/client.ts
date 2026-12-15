@@ -1,3 +1,5 @@
+import type { EntityId } from "../types/entityId.ts";
+
 export class ApiError extends Error {
   readonly status: number;
   readonly code?: string;
@@ -29,70 +31,150 @@ export function createClient(
     if (!baseUrl) throw new Error("Адрес API не настроен");
     const raw = rawInitData();
     if (!raw) throw new ApiError(401, "Откройте приложение из Telegram");
-    const response = await fetcher(`${baseUrl.replace(/\/+$/, "")}${path}`, {
-      method,
-      signal,
-      headers: {
-        Accept: "application/json",
-        Authorization: `tma ${raw}`,
-        ...(body === undefined ? {} : { "Content-Type": "application/json" }),
-      },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    });
-    const payload =
-      response.status === 204
-        ? undefined
-        : await response.json().catch(() => undefined);
+    const controller = new AbortController();
+    const abort = () => controller.abort();
+    if (signal?.aborted) abort();
+    else signal?.addEventListener("abort", abort, { once: true });
+    const timer = setTimeout(abort, 15000);
+    let response: Response;
+    let payload;
+    try {
+      response = await fetcher(`${baseUrl.replace(/\/+$/, "")}${path}`, {
+        method,
+        signal: controller.signal,
+        cache: "no-store",
+        headers: {
+          Accept: "application/json",
+          Authorization: `tma ${raw}`,
+          ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+        },
+        body: body === undefined ? undefined : JSON.stringify(body),
+      });
+      if (response.status !== 204) payload = await response.json().catch(() => undefined);
+    } catch (e) {
+      if (signal?.aborted) throw e;
+      if (controller.signal.aborted) throw new ApiError(0, "Сервер не ответил вовремя. Повторите попытку.");
+      throw new ApiError(0, "Не удалось связаться с сервером. Проверьте подключение и повторите.");
+    } finally {
+      clearTimeout(timer);
+      signal?.removeEventListener("abort", abort);
+    }
+    // Reading the JSON can fail after fetch has already received the headers.
+    if (signal?.aborted) throw signal.reason;
+    if (controller.signal.aborted) throw new ApiError(0, "Сервер не ответил вовремя. Повторите попытку.");
     if (!response.ok)
       throw new ApiError(
         response.status,
         response.status === 401
           ? "Откройте приложение из Telegram"
-          : (payload?.error?.message ?? `Ошибка API (${response.status})`),
-        payload?.error?.code,
-        payload?.error?.fields,
+          : (payload?.error?.message ?? payload?.detail ?? payload?.title ?? `Ошибка API (${response.status})`),
+        payload?.error?.code ?? (payload?.detail?.startsWith("SLOT_FULL:") ? "SLOT_FULL" : undefined),
+        payload?.error?.fields ?? payload?.errors,
       );
     if (response.status !== 204 && payload === undefined)
       throw new ApiError(502, "Сервер вернул некорректный JSON");
     return payload as T;
   };
 }
-// Endpoint names verified against the project's API table. DTO shapes remain unapproved.
+export type UserDto = {
+  id: string;
+  fullName: string | null;
+  name: string | null;
+  surname: string | null;
+  groupName: string | null;
+  universityName: string | null;
+  needsProfile: boolean;
+  canCreateEvents: boolean;
+  isNotificationsEnabled: boolean;
+};
+
+type EventDto = {
+  id: string;
+  status: "Active" | "Draft" | "Cancelled";
+  title: string;
+  type: string;
+  description: string;
+  address: string;
+  cancelDeadlineHours: number;
+  organizerName: string | null;
+  groupName: string | null;
+};
+
+type SlotDto = {
+  slotId: string;
+  startTime: string;
+  endTime: string;
+  totalCapacity: number;
+  currentCapacity: number;
+  isArchived: boolean;
+  classroom: string | null;
+};
+
+type BookingDto = {
+  id: string;
+  eventId: string;
+  slotId: string;
+  status: "Active" | "Cancelled";
+  participantName?: string;
+};
+
+type SlotRequest = {
+  startTime: string;
+  endTime: string;
+  capacity: number;
+  classroom: string;
+};
+
+type EventRequest = {
+  title: string;
+  type: string;
+  description: string;
+  street: string;
+  groupName: string;
+  cancelDeadlineHours: number;
+};
+
 export function endpoints(request: ReturnType<typeof createClient>) {
   return {
-    me: (signal?: AbortSignal) => request("/me", "GET", undefined, signal),
+    me: (signal?: AbortSignal) => request<UserDto>("/me", "GET", undefined, signal),
     updateProfile: (body: {
-      fullName?: string;
-      groupName?: string | null;
-      notificationsEnabled?: boolean;
+      name: string;
+      surname: string;
+      groupName: string;
+      universityName: string;
+      notificationsEnabled: boolean;
     }) => request("/me", "PATCH", body),
+    universities: (signal?: AbortSignal) =>
+      request<{ id: string; name: string }[]>("/universities", "GET", undefined, signal),
+    groups: (id: string, signal?: AbortSignal) =>
+      request<{ groupName: string }[]>(`/universities/${id}/groups`, "GET", undefined, signal),
     events: (signal?: AbortSignal) =>
-      request("/events", "GET", undefined, signal),
-    event: (id: number, signal?: AbortSignal) =>
-      request(`/events/${id}`, "GET", undefined, signal),
-    slots: (id: number, signal?: AbortSignal) =>
-      request(`/events/${id}/slots`, "GET", undefined, signal),
-    join: (inviteCode: string) =>
-      request("/events/join", "POST", { inviteCode }),
-    mine: () => request("/me/bookings"),
-    book: (id: number) => request(`/slots/${id}/book`, "POST"),
-    cancel: (id: number, reason?: string) =>
-      request(`/bookings/${id}`, "DELETE", reason ? { reason } : undefined),
-    reschedule: (id: number, newSlotId: number) =>
+      request<{ eventId: string }[]>("/events", "GET", undefined, signal),
+    event: (id: string, signal?: AbortSignal) =>
+      request<EventDto>(`/events/${id}`, "GET", undefined, signal),
+    slots: (id: string, signal?: AbortSignal) =>
+      request<SlotDto[]>(`/events/${id}/slots`, "GET", undefined, signal),
+    join: (inviteCode: string, signal?: AbortSignal) =>
+      request<{ id: string }>("/events/join", "POST", { inviteCode }, signal),
+    mine: (signal?: AbortSignal) => request<BookingDto[]>("/me/bookings", "GET", undefined, signal),
+    book: (id: EntityId) => request(`/slots/${id}/book`, "POST"),
+    cancel: (id: EntityId) => request(`/bookings/${id}`, "DELETE"),
+    reschedule: (id: EntityId, newSlotId: EntityId) =>
       request(`/bookings/${id}/reschedule`, "POST", { newSlotId }),
-    owned: () => request("/me/events"),
-    preview: (body: unknown) => request("/events/slots/preview", "POST", body),
-    create: (body: unknown) => request("/events", "POST", body),
-    publish: (id: number) => request(`/events/${id}/publish`, "POST"),
-    update: (id: number, body: unknown) =>
+    owned: (signal?: AbortSignal) =>
+      request<{ eventId: string }[]>("/me/events", "GET", undefined, signal),
+    create: (body: EventRequest & { slots: SlotRequest[]; requestId?: string }) =>
+      request<EventDto>("/events?publish=true", "POST", body),
+    publish: (id: EntityId) => request(`/events/${id}/publish`, "POST"),
+    update: (id: EntityId, body: EventRequest) =>
       request(`/events/${id}`, "PATCH", body),
-    cancelEvent: (id: number) => request(`/events/${id}/cancel`, "POST"),
-    addSlots: (id: number, body: unknown) =>
-      request(`/events/${id}/slots`, "POST", body),
-    updateSlot: (id: number, body: unknown) =>
-      request(`/slots/${id}`, "PATCH", body),
-    deleteSlot: (id: number, body?: unknown) =>
-      request(`/slots/${id}`, "DELETE", body),
-    records: (id: number) => request(`/events/${id}/bookings`),
+    cancelEvent: (id: EntityId) => request(`/events/${id}/cancel`, "POST"),
+    addSlots: (id: EntityId, slots: SlotRequest[]) =>
+      request(`/events/${id}/slots`, "POST", { slots }),
+    updateClassroom: (id: EntityId, classroom: string) =>
+      request(`/slots/${id}/classroom`, "PATCH", { classroom }),
+    deleteSlot: (id: EntityId) => request(`/slots/${id}`, "DELETE"),
+    records: (id: string, signal?: AbortSignal) =>
+      request<BookingDto[]>(`/events/${id}/bookings`, "GET", undefined, signal),
   };
 }

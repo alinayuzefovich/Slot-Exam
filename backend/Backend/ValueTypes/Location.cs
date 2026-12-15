@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -8,19 +8,29 @@ namespace Domain.ValueTypes;
 
 public class Location
 {
+    public const int ClassroomMaxLength = 80;
+
     public Address Address { get; }
-    public string ClassRoom { get; }
+    public string ClassRoom { get; private set; }
 
     public Location (Address address, int classRoom)
-        => new Location(address, classRoom.ToString());
+        : this(address, classRoom.ToString()) { }
 
     public Location (Address address, string classRoom)
     {
         Address = address;
-        ClassRoom = classRoom;
+        SetClassroom(classRoom);
     }
 
     private Location() { }
+
+    public void SetClassroom(string? classroom)
+    {
+        var value = classroom?.Trim() ?? "";
+        if (value.Length > ClassroomMaxLength)
+            throw new ArgumentException($"Название аудитории должно быть не длиннее {ClassroomMaxLength} символов");
+        ClassRoom = value;
+    }
 
     public string GetAddress()
     {
@@ -29,6 +39,6 @@ public class Location
 
     public override string ToString()
     {
-        return Address.ToString() + $", ауд. {ClassRoom}";
+        return string.IsNullOrEmpty(ClassRoom) ? Address.ToString() : Address.ToString() + $", ауд. {ClassRoom}";
     }
 }

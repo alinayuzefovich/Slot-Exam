@@ -13,8 +13,8 @@ public class StudyEventRepository : IStudyEventRepository
     public Task<StudyEvent?> GetByIdAsync(Guid id, CancellationToken ct)
         => _db.StudyEvents.FirstOrDefaultAsync(e => e.Id == id, ct);
 
-    public async Task<IEnumerable<StudyEvent>> GetByGroupIdAsync(Guid groupId, CancellationToken ct)
-        => await _db.StudyEvents.Where(e => e.GroupIds.Contains(groupId)).ToListAsync(ct);
+    public async Task<IEnumerable<StudyEvent>> GetVisibleToAsync(Guid userId, Guid groupId, CancellationToken ct)
+        => await _db.StudyEvents.Where(e => e.GroupIds.Contains(groupId) || _db.EventInvitations.Any(i => i.EventId == e.Id && i.UserId == userId)).ToListAsync(ct);
 
     public async Task<IEnumerable<StudyEvent>> GetByOwnerIdAsync(Guid ownerId, CancellationToken ct)
         => await _db.StudyEvents.Where(e => e.OwnerId == ownerId).ToListAsync(ct);

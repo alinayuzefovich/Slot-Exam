@@ -1,5 +1,6 @@
+import type { endpoints } from "../../api/client";
 import { ThemedIcon } from "../../components/ThemedIcon/ThemedIcon";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Profile } from "../../state/store";
 import calendar from "../../assets/icons/welcome-calendar.svg";
 import lock from "../../assets/icons/lock.svg";
@@ -44,10 +45,12 @@ export function AuthStatus({
   failed,
   onRetry,
   onDemo,
+  message,
 }: {
   failed?: boolean;
   onRetry: () => void;
-  onDemo: () => void;
+  onDemo?: () => void;
+  message?: string;
 }) {
   return (
     <section className={`auth-page ${failed ? "auth-failed" : ""}`}>
@@ -59,7 +62,7 @@ export function AuthStatus({
           <h1>{failed ? "Не удалось войти" : "SlotExam"}</h1>
           <p className="muted">
             {failed
-              ? "Откройте приложение из Telegram: бот SlotExam, кнопка «Открыть». В обычном браузере вход не работает."
+              ? message || "Откройте приложение из Telegram: бот SlotExam, кнопка «Открыть». В обычном браузере вход не работает."
               : "Входим через Telegram"}
           </p>
         </div>
@@ -76,10 +79,11 @@ export function AuthStatus({
           <button className="primary-button" onClick={onRetry}>
             Повторить
           </button>
-          <small className="muted">Код ошибки API: INVALID_INIT_DATA</small>
-          <button className="link-button demo-entry" onClick={onDemo}>
-            Открыть демоверсию
-          </button>
+          {onDemo && (
+            <button className="link-button demo-entry" onClick={onDemo}>
+              Открыть демоверсию
+            </button>
+          )}
         </footer>
       )}
     </section>
@@ -139,11 +143,12 @@ export function RoleSelect({
 }
 type Props = {
   profile: Profile;
-  onSave: (p: Profile) => void;
+  onSave: (p: Profile) => void | Promise<void>;
+  catalog?: Pick<ReturnType<typeof endpoints>, "universities" | "groups">;
+  busy?: boolean;
   onBack: () => void;
   onRole?: () => void;
   onOrganizer?: () => void;
-  onJoin?: () => void;
   onWelcome?: () => void;
   onboarding?: boolean;
   telegramId?: number;
@@ -154,10 +159,11 @@ export function Account({
   onBack,
   onRole,
   onOrganizer,
-  onJoin,
   onWelcome,
   onboarding,
   telegramId,
+  catalog,
+  busy,
 }: Props) {
   const names = profile.fullName.trim().split(/\s+/);
   const [p, setP] = useState({
@@ -169,13 +175,32 @@ export function Account({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saved, setSaved] = useState(false);
   const teacher = p.role === "teacher";
+  const [submitError, setSubmitError] = useState("");
+  const [universities, setUniversities] = useState<{ id: string; name: string }[]>([]);
+  const [groups, setGroups] = useState<{ groupName: string }[]>([]);
+  const universityId = universities.find((entry) => entry.name === p.institution)?.id;
+  useEffect(() => {
+    if (!catalog) return;
+    const controller = new AbortController();
+    void catalog.universities(controller.signal).then(setUniversities).catch(() => {});
+    return () => controller.abort();
+  }, [catalog]);
+  useEffect(() => {
+    if (!catalog || !universityId) return;
+    const controller = new AbortController();
+    void catalog.groups(universityId, controller.signal).then(setGroups).catch(() => {});
+    return () => controller.abort();
+  }, [catalog, universityId]);
   const update = (key: keyof typeof p, value: string) => {
     setP({ ...p, [key]: value });
+    if (key === "institution") setGroups([]);
     setErrors({ ...errors, [key]: "" });
     setSaved(false);
   };
-  function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (busy) return;
+    setSubmitError("");
     const next: Record<string, string> = {};
     if (!p.lastName.trim()) next.lastName = "Укажите фамилию";
     if (!p.firstName.trim()) next.firstName = "Укажите имя";
@@ -190,7 +215,8 @@ export function Account({
       );
       return;
     }
-    onSave({
+    try {
+      await onSave({
       ...p,
       lastName: p.lastName.trim(),
       firstName: p.firstName.trim(),
@@ -198,8 +224,11 @@ export function Account({
       institution: p.institution.trim(),
       group: p.group.trim(),
       verified: teacher,
-    });
-    setSaved(true);
+      });
+      setSaved(true);
+    } catch (e) {
+      setSubmitError((e as Error).message);
+    }
   }
   const form = (
     <form
@@ -216,7 +245,7 @@ export function Account({
               <input
                 aria-label={i === 0 ? "Фамилия" : "Имя"}
                 autoComplete={i === 0 ? "family-name" : "given-name"}
-                maxLength={60}
+                maxLength={catalog ? 50 : 60}
                 value={p[key]}
                 placeholder={i === 0 ? "Иванова" : "Мария"}
                 aria-invalid={!!errors[key]}
@@ -248,19 +277,20 @@ export function Account({
             id="institution-hint"
             className={errors.institution ? "field-error" : "muted"}
           >
-            {errors.institution || "Выберите из списка или впишите своё"}
+            {errors.institution || (catalog ? "Выберите учебное заведение из списка" : "Выберите из списка или впишите своё")}
           </small>
         </label>
         <datalist id="institutions">
-          <option value="Уральский федеральный университет" />
-          <option value="УрФУ" />
-          <option value="Уральский государственный педагогический университет" />
+          {(catalog ? universities.map((item) => item.name) : [
+            "Уральский федеральный университет", "УрФУ", "Уральский государственный педагогический университет",
+          ]).map((name) => <option key={name} value={name} />)}
         </datalist>
         {!teacher && (
           <label>
             Группа
             <input
               aria-label="Группа"
+              list={catalog ? "profile-groups" : undefined}
               value={p.group}
               maxLength={80}
               placeholder="ФИИТ-201"
@@ -268,6 +298,9 @@ export function Account({
               aria-describedby="group-hint"
               onChange={(e) => update("group", e.target.value)}
             />
+            {catalog && <datalist id="profile-groups">
+              {groups.map(({ groupName }) => <option key={groupName} value={groupName} />)}
+            </datalist>}
             <small
               id="group-hint"
               className={errors.group ? "field-error" : "muted"}
@@ -280,11 +313,11 @@ export function Account({
           <div className="notification-option">
             <div>
               <strong>Уведомления в Telegram</strong>
-              <p>
+              {!catalog && <p>
                 {teacher
                   ? "Подтверждение создания мероприятия, напоминание за 24 часа и за 1 час, сообщение, если слоты закончились"
                   : "Подтверждение записи, напоминание за 24 часа и за 1 час, сообщение, если время изменили"}
-              </p>
+              </p>}
             </div>
             <button
               className="switch"
@@ -307,7 +340,7 @@ export function Account({
           >
             <DesignIcon name="info" />
             <span>
-              {p.notifications
+              {catalog ? "Приложение сохранит ваш выбор. Рассылка через бота пока недоступна." : p.notifications
                 ? "Telegram попросит разрешение, чтобы бот мог вам писать. Это нужно один раз."
                 : "Без уведомлений вы не получите напоминание о сдаче и не узнаете, что организатор поменял время. Включить можно в профиле."}
             </span>
@@ -319,14 +352,14 @@ export function Account({
           </p>
         )}
       </div>
+      {submitError && <p role="alert" className="error">{submitError}</p>}
       <div className="profile-actions">
-        <button className="primary-button">
+        <button className="primary-button" disabled={busy}>
           {onboarding ? "Продолжить" : "Сохранить изменения"}
         </button>
         {onboarding && (
           <p className="muted privacy-note">
-            Данные видит только организатор мероприятия, на которое вы
-            записались. Изменить их можно в профиле.
+            Изменить данные можно в профиле.
           </p>
         )}
       </div>
@@ -359,7 +392,7 @@ export function Account({
         <p className="muted">
           {telegramId
             ? `Вход через Telegram · ID ${telegramId}`
-            : "Демоверсия · локальный профиль"}
+            : catalog ? "Вход через Telegram" : "Демоверсия · локальный профиль"}
         </p>
       </div>
       <div className="surface profile-surface">{form}</div>
@@ -369,36 +402,33 @@ export function Account({
           <span>Изменения сохранены</span>
         </p>
       )}
-      <details className="profile-demo-menu">
-        <summary>Демоверсия · настройки роли</summary>
-        {onRole && (
-          <button className="secondary-button" onClick={onRole}>
-            Изменить роль
+      {!catalog && (
+        <details className="profile-demo-menu">
+          <summary>Демоверсия · настройки роли</summary>
+          {onRole && (
+            <button className="secondary-button" onClick={onRole}>
+              Изменить роль
+            </button>
+          )}
+          {onOrganizer && (
+            <button className="secondary-button" onClick={onOrganizer}>
+              Мои мероприятия
+            </button>
+          )}
+          <button className="link-button" onClick={onBack}>
+            К мероприятиям
           </button>
-        )}
-        {onOrganizer && (
-          <button className="secondary-button" onClick={onOrganizer}>
-            Мои мероприятия
-          </button>
-        )}
-        <button className="link-button" onClick={onBack}>
-          К мероприятиям
-        </button>
-        {onJoin && (
-          <button className="secondary-button" onClick={onJoin}>
-            Ввести код приглашения
-          </button>
-        )}
-        {onWelcome && (
-          <button className="secondary-button" onClick={onWelcome}>
-            Вход в демоверсию
-          </button>
-        )}
-        <small className="muted">
-          Настройка уведомлений сохраняется в этом браузере. Отправка сообщений
-          требует подключения бота.
-        </small>
-      </details>
+          {onWelcome && (
+            <button className="secondary-button" onClick={onWelcome}>
+              Вход в демоверсию
+            </button>
+          )}
+          <small className="muted">
+            Настройка уведомлений сохраняется в этом браузере. Отправка сообщений
+            требует подключения бота.
+          </small>
+        </details>
+      )}
     </section>
   );
 }

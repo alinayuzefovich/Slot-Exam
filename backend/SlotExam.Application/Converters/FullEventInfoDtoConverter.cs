@@ -1,4 +1,4 @@
-﻿using Application.DTO;
+using Application.DTO;
 using Application.Querries;
 using Domain.Aggregates;
 using System;
@@ -24,7 +24,8 @@ public static class FullEventInfoDtoConverter
             description.DeadlineHours,
             owner.Id,
             owner.GetFullName(),
-            freeSlotsCount
+            freeSlotsCount,
+            studyEvent.GroupIds
             );
     }
 }

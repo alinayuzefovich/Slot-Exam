@@ -1,4 +1,4 @@
-﻿using Application.Common;
+using Application.Common;
 using Application.DTO;
 using Application.Querries;
 using Domain.Repositories;
@@ -29,7 +29,7 @@ public class GetSlotsByEventService: IReturnService<GetSlotsByEventQuery, IEnume
         foreach (var slot in slots)
         {
             var bookings = await _bookings.GetBySlotIdAsync(slot.Id, ct);
-            var isSlotBooked = bookings.Any(booking => booking.OwnerId == query.userId);
+            var isSlotBooked = bookings.Any(booking => booking.OwnerId == query.userId && booking.Status == BookingStatus.Active);
             
             result.Add(new FullSlotDto
                 (
@@ -40,7 +40,9 @@ public class GetSlotsByEventService: IReturnService<GetSlotsByEventQuery, IEnume
                     slot.CurrentCapacity,
                     slot.IsFull,
                     isSlotBooked,
-                    slot.IsPast
+                    slot.IsPast,
+                    slot.IsArchived,
+                    slot.Location.ClassRoom
                 ));    
         }
 

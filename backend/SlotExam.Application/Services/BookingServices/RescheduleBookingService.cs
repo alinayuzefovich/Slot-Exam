@@ -1,4 +1,4 @@
-﻿using Application.Commands;
+using Application.Commands;
 using Application.Common;
 using Domain.Repositories;
 using SlotExam.Application;
@@ -15,14 +15,16 @@ public class RescheduleBookingService: IReturnService<RescheduleBookingCommand, 
     private BookSlotCommandService bookSlotCommandService;
     private DeleteBookingService deleteBookingService;
 
-    private IBookingRepository _bookings;
+    private readonly IBookingRepository _bookings;
+    private readonly ISlotRepository _slots;
 
 
-    public RescheduleBookingService(BookSlotCommandService bookSlotCommandService, DeleteBookingService deleteBookingService, IBookingRepository bookings)
+    public RescheduleBookingService(BookSlotCommandService bookSlotCommandService, DeleteBookingService deleteBookingService, IBookingRepository bookings, ISlotRepository slots)
     {
         this.bookSlotCommandService = bookSlotCommandService;
         this.deleteBookingService = deleteBookingService;
         _bookings = bookings;
+        _slots = slots;
     }
 
     public async Task<Guid> HandleAsync(RescheduleBookingCommand command, CancellationToken ct)
@@ -30,10 +32,15 @@ public class RescheduleBookingService: IReturnService<RescheduleBookingCommand, 
         var oldBooking = await _bookings.GetByIdAsync(command.oldBookingId, ct)
             ?? throw new KeyNotFoundException($"Не существует записи с id {command.oldBookingId}");
 
-        var newBookingId = await bookSlotCommandService.HandleAsync(new BookSlotCommand(oldBooking.OwnerId, command.newSlotId), ct);
+        if (oldBooking.Status != BookingStatus.Active)
+            throw new InvalidOperationException("Запись уже отменена");
+
+        var oldSlot = await _slots.GetByIdAsync(oldBooking.SlotId, ct);
+        var newSlot = await _slots.GetByIdAsync(command.newSlotId, ct);
+        if (newSlot is null || oldSlot?.StudyEventId != newSlot.StudyEventId || oldSlot.Id == newSlot.Id)
+            throw new ArgumentException("Выберите другое время этого мероприятия");
 
         await deleteBookingService.HandleAsync(new DeleteBookingCommand(command.oldBookingId), ct);
-
-        return newBookingId;
+        return await bookSlotCommandService.HandleAsync(new BookSlotCommand(oldBooking.OwnerId, command.newSlotId), ct);
     }
 }

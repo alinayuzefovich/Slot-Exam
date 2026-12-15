@@ -1,4 +1,4 @@
-﻿using Domain.DomainEvents;
+using Domain.DomainEvents;
 using Domain.Enums;
 using Domain.ValueTypes;
 using System;
@@ -28,30 +28,39 @@ public class StudyEvent: AggregateRoot
 
     private StudyEvent() { }
 
-    public static StudyEvent CreateEvent(EventDescription description, Guid ownerId, List<Guid> attachedGroupsIds = null)
+    public static StudyEvent CreateEvent(EventDescription description, Guid ownerId, List<Guid>? attachedGroupsIds = null, Guid? id = null)
     {
-        if (attachedGroupsIds != null)
-            return new StudyEvent(Guid.NewGuid(), description, ownerId, attachedGroupsIds);
-        else
-            return new StudyEvent(Guid.NewGuid(), description, ownerId, new List<Guid>());
+        return new StudyEvent(id ?? Guid.NewGuid(), description, ownerId, attachedGroupsIds ?? []);
     }
 
     public Slot AddSlot(int capacity, DateTime startTime, DateTime endTime, string classRoom)
     {
-        var slot = Slot.CreateSlot(Id, capacity, startTime, endTime, new Location(Description.Address, classRoom));
-
         if (Status == StudyEventStatus.Cancelled)
-            throw new Exception("Невозможно добавить слот к отменённому мероприятию");
+            throw new InvalidOperationException("Невозможно добавить слот к отменённому мероприятию");
+
+        var address = Description.Address;
+        var slot = Slot.CreateSlot(Id, capacity, startTime, endTime,
+            new Location(new Address(address.City, address.Street, address.HouseNumber), classRoom));
 
         AddDomainEvent(new SlotAddedEvent(slot.Id, Id, DateTime.UtcNow));
 
         return slot;
     }
 
-    public void UpdateDescription(EventDescription description) => Description = description;
+    public void UpdateDescription(EventDescription description, Guid? groupId)
+    {
+        Description = description;
+        if (groupId is Guid id && (GroupIds.Count != 1 || GroupIds[0] != id))
+        {
+            GroupIds.Clear();
+            GroupIds.Add(id);
+        }
+    }
 
     public void PublishEvent()
     {
+        if (Status == StudyEventStatus.Cancelled)
+            throw new InvalidOperationException("Мероприятие отменено");
         AddDomainEvent(new StudyEventPublishedEvent(Id, DateTime.UtcNow));
 
         Status = StudyEventStatus.Active;

@@ -1,4 +1,4 @@
-﻿using Application.Querries;
+using Application.Querries;
 using Domain.Aggregates;
 using Domain.Repositories;
 using System;
@@ -16,25 +16,29 @@ public class GetBookingsByEventService: IReturnService<GetBookingsByEventQuery, 
 {
     private IBookingRepository _bookings;
     private ISlotRepository _slots;
+    private readonly IUserRepository _users;
 
-    public GetBookingsByEventService(ISlotRepository slots, IBookingRepository bookings)
+    public GetBookingsByEventService(ISlotRepository slots, IBookingRepository bookings, IUserRepository users)
     {
         _slots = slots;
         _bookings = bookings;
+        _users = users;
     }
 
     public async Task<IEnumerable<BookingDto>> HandleAsync(GetBookingsByEventQuery query, CancellationToken ct)
     {
         var slots = await _slots.GetByEventIdAsync(query.eventId, ct);
-        var bookingsBySlot = slots.ToDictionary(slot => slot, slot => _bookings.GetBySlotIdAsync(slot.Id, ct));
         var result = new List<BookingDto>();
 
-        foreach (var slot in bookingsBySlot.Keys)
+        foreach (var slot in slots)
         {
-            var bookings = await bookingsBySlot[slot];
+            var bookings = await _bookings.GetBySlotIdAsync(slot.Id, ct);
 
             foreach (var booking in bookings)
-                result.Add(new BookingDto(booking.Id, query.eventId, slot.Id, booking.Status, slot.StartTime, slot.EndTime));
+            {
+                var user = await _users.GetByIdAsync(booking.OwnerId, ct);
+                result.Add(new BookingDto(booking.Id, query.eventId, slot.Id, booking.Status, slot.StartTime, slot.EndTime, user?.GetFullName()));
+            }
         }
 
         return result;

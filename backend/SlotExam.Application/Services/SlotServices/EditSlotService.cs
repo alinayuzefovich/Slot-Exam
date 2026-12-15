@@ -1,4 +1,4 @@
-﻿using Application.Commands;
+using Application.Commands;
 using Application.Common;
 using Application.Converters;
 using Application.DTO;
@@ -18,6 +18,15 @@ public class EditSlotService: IReturnService<EditSlotCommand, ShortSlotDto>
     public EditSlotService(ISlotRepository slots)
     {
         _slots = slots; 
+    }
+
+    public async Task<ShortSlotDto> ChangeClassroomAsync(Guid id, string? classroom, CancellationToken ct)
+    {
+        var slot = await _slots.GetByIdAsync(id, ct)
+            ?? throw new KeyNotFoundException("Слот не найден");
+        slot.ChangeClassroom(classroom);
+        await _slots.UpdateAsync(slot, ct);
+        return slot.ToShortSlotDto();
     }
 
     public async Task<ShortSlotDto> HandleAsync(EditSlotCommand command, CancellationToken ct)

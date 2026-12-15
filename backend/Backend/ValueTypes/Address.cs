@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -21,6 +21,11 @@ public class Address
 
     public override string ToString()
     {
-        return $"г. {City}, ул. {Street}, д. {HouseNumber}";
+        return string.Join(", ", new[]
+        {
+            string.IsNullOrWhiteSpace(City) ? null : $"г. {City}",
+            string.IsNullOrWhiteSpace(Street) ? null : string.IsNullOrWhiteSpace(City) ? Street : $"ул. {Street}",
+            string.IsNullOrWhiteSpace(HouseNumber) ? null : $"д. {HouseNumber}"
+        }.OfType<string>());
     }
 }
