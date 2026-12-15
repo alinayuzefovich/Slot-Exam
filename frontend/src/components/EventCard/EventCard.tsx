@@ -13,6 +13,7 @@ import styles from "./EventCard.module.css";
 
 type Props = {
   organizer?: boolean;
+  now?: number;
   event: Event;
   slots: Slot[];
   bookedSlotId: EntityId | undefined;
@@ -25,9 +26,10 @@ export function EventCard({
   bookedSlotId,
   onOpen,
   organizer,
+  now,
 }: Props) {
   const mySlot = slots.find((slot) => slot.id === bookedSlotId);
-  const hasFreePlace = slots.some((slot) => slot.booked < slot.capacity);
+  const hasFreePlace = slots.some((slot) => (now === undefined || Date.parse(slot.startAt) > now) && slot.booked < slot.capacity);
 
   let status = "Мест нет";
   if (slots.length === 0) status = "Слоты пока не опубликованы";
@@ -45,7 +47,7 @@ export function EventCard({
             <span
               className={`badge ${event.status === "cancelled" ? "" : "green"}`}
             >
-              {event.status === "cancelled" ? "Отменено" : "Опубликовано"}
+              {event.status === "cancelled" ? "Отменено" : event.status === "draft" ? "Черновик" : "Опубликовано"}
             </span>
           </span>
         ) : (

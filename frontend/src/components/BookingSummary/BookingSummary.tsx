@@ -12,9 +12,10 @@ type Props = {
   event: Event;
   slot: Slot;
   confirmed?: boolean;
+  demo?: boolean;
 };
 
-export function BookingSummary({ event, slot, confirmed = false }: Props) {
+export function BookingSummary({ event, slot, confirmed = false, demo = false }: Props) {
   return (
     <div
       className={`${styles.summary} ${confirmed ? styles.confirmed : styles.preview}`}
@@ -29,7 +30,7 @@ export function BookingSummary({ event, slot, confirmed = false }: Props) {
         {formatTimeRange(slot.startAt, slot.endAt)}
       </div>
       <div className={styles.location}>{slotLocation(slot, event)}</div>
-      {confirmed && (
+      {confirmed && demo && (
         <div className={`${styles.row} ${styles.reminder}`}>
           <ThemedIcon src={BellIcon} alt="" />
           Уведомления в деморежиме не отправляются.

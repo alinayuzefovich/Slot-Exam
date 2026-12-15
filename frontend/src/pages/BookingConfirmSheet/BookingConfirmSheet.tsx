@@ -12,6 +12,7 @@ type Props = {
   onBack: () => void;
   onConfirm: () => void;
   moving?: boolean;
+  demo?: boolean;
   busy?: boolean;
   error?: string;
 };
@@ -22,6 +23,7 @@ export function BookingConfirmSheet({
   onBack,
   onConfirm,
   moving,
+  demo,
   busy,
   error,
 }: Props) {
@@ -55,8 +57,8 @@ export function BookingConfirmSheet({
         </h2>
         <BookingSummary event={event} slot={slot} />
         <p>
-          {formatBookingDeadline(event.cancelDeadlineHours)} В деморежиме запись
-          сохраняется в этом браузере.
+          {formatBookingDeadline(event.cancelDeadlineHours)}
+          {demo && " В деморежиме запись сохраняется в этом браузере."}
         </p>
         {error && (
           <p className="error" role="alert">

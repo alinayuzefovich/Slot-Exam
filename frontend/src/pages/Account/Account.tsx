@@ -315,11 +315,11 @@ export function Account({
           <div className="notification-option">
             <div>
               <strong>Уведомления в Telegram</strong>
-              <p>
+              {!catalog && <p>
                 {teacher
                   ? "Подтверждение создания мероприятия, напоминание за 24 часа и за 1 час, сообщение, если слоты закончились"
                   : "Подтверждение записи, напоминание за 24 часа и за 1 час, сообщение, если время изменили"}
-              </p>
+              </p>}
             </div>
             <button
               className="switch"
@@ -342,7 +342,7 @@ export function Account({
           >
             <DesignIcon name="info" />
             <span>
-              {p.notifications
+              {catalog ? "Приложение сохранит ваш выбор. Рассылка через бота пока недоступна." : p.notifications
                 ? "Telegram попросит разрешение, чтобы бот мог вам писать. Это нужно один раз."
                 : "Без уведомлений вы не получите напоминание о сдаче и не узнаете, что организатор поменял время. Включить можно в профиле."}
             </span>
@@ -361,8 +361,7 @@ export function Account({
         </button>
         {onboarding && (
           <p className="muted privacy-note">
-            Данные видит только организатор мероприятия, на которое вы
-            записались. Изменить их можно в профиле.
+            Изменить данные можно в профиле.
           </p>
         )}
       </div>
@@ -395,7 +394,7 @@ export function Account({
         <p className="muted">
           {telegramId
             ? `Вход через Telegram · ID ${telegramId}`
-            : "Демоверсия · локальный профиль"}
+            : catalog ? "Вход через Telegram" : "Демоверсия · локальный профиль"}
         </p>
       </div>
       <div className="surface profile-surface">{form}</div>
@@ -406,7 +405,7 @@ export function Account({
         </p>
       )}
       <details className="profile-demo-menu">
-        <summary>Демоверсия · настройки роли</summary>
+        <summary>{catalog ? "Действия профиля" : "Демоверсия · настройки роли"}</summary>
         {onRole && (
           <button className="secondary-button" onClick={onRole}>
             Изменить роль
@@ -430,10 +429,10 @@ export function Account({
             Вход в демоверсию
           </button>
         )}
-        <small className="muted">
+        {!catalog && <small className="muted">
           Настройка уведомлений сохраняется в этом браузере. Отправка сообщений
           требует подключения бота.
-        </small>
+        </small>}
       </details>
     </section>
   );

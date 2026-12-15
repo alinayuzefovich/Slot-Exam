@@ -1,5 +1,5 @@
 import type { OrganizerAction } from "../../api/liveData";
-import { nextDemoId, type EntityId } from "../../types/entityId.ts";
+import { nextDemoId, parseId, type EntityId } from "../../types/entityId.ts";
 import { useEffect, useState } from "react";
 import {
   generateSlots,
@@ -27,7 +27,7 @@ export function Creator({
   onBack,
 }: {
   data: Data;
-  onSave: (d: Data, id: EntityId) => Promise<void>;
+  onSave: (d: Data, id: EntityId, requestId?: string) => Promise<void>;
   onBack: () => void;
 }) {
   const draftKey = data.accountId ? `slot-exam.creator-draft.${data.accountId}` : "slot-exam.creator-draft";
@@ -53,6 +53,7 @@ export function Creator({
             days: Day[];
             step: number;
             classrooms?: Record<string, string>;
+            requestId?: string;
           })
         : null;
     } catch {
@@ -83,6 +84,11 @@ export function Creator({
       },
     ],
   );
+  const [requestId] = useState(() => {
+    if (!data.accountId) return undefined;
+    const saved = parseId(draft?.requestId);
+    return typeof saved === "string" ? saved : crypto.randomUUID();
+  });
   const [classrooms, setClassrooms] = useState(() => Object.fromEntries(
     Object.entries(draft?.classrooms ?? {}).filter(([, value]) => typeof value === "string"),
   ));
@@ -92,14 +98,14 @@ export function Creator({
       try {
         localStorage.setItem(
           draftKey,
-          JSON.stringify({ form, days, step, classrooms }),
+          JSON.stringify({ form, days, step, classrooms, requestId }),
         );
       } catch {
         setDraftError(true);
       }
     }, 0);
     return () => window.clearTimeout(timer);
-  }, [form, days, step, classrooms, draftKey]);
+  }, [form, days, step, classrooms, draftKey, requestId]);
   let preview: ReturnType<typeof generateSlots> = [],
     validation = "";
   try {
@@ -147,7 +153,7 @@ export function Creator({
         events: [...data.events, event],
         slots: [...data.slots, ...slots],
         owned: [...data.owned, id],
-      }, id);
+      }, id, requestId);
       try {
         localStorage.removeItem(draftKey);
       } catch {

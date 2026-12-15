@@ -71,16 +71,24 @@ test("API normalizes URL, sends raw auth and JSON, supports 204 and abort", asyn
   const fake = async (url: RequestInfo | URL, init?: RequestInit) => {
     assert.equal(url, "https://example.test/me");
     seen = init;
+    controller.abort();
+    throw controller.signal.reason;
+  };
+  const successful = async (_url: RequestInfo | URL, init?: RequestInit) => {
+    seen = init;
     return new Response(null, { status: 204 });
   };
-  const request = createClient("https://example.test///", () => "signed", fake);
-  await request("/me", "PATCH", { fullName: "Имя" }, controller.signal);
+  const request = createClient("https://example.test///", () => "signed", successful);
+  await request("/me", "PATCH", { fullName: "Имя" });
   assert.equal(seen?.body, '{"fullName":"Имя"}');
-  assert.equal(seen?.signal, controller.signal);
+  assert.equal(seen?.signal?.aborted, false);
   assert.equal(
     (seen?.headers as Record<string, string>).Authorization,
     "tma signed",
   );
+  const aborted = createClient("https://example.test///", () => "signed", fake);
+  await assert.rejects(() => aborted("/me", "GET", undefined, controller.signal), { name: "AbortError" });
+  assert.equal(seen?.signal?.aborted, true);
 });
 test("API preserves conflict and validation details and rejects malformed JSON", async () => {
   const request = createClient(

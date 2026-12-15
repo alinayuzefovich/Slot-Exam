@@ -31,21 +31,37 @@ export function createClient(
     if (!baseUrl) throw new Error("Адрес API не настроен");
     const raw = rawInitData();
     if (!raw) throw new ApiError(401, "Откройте приложение из Telegram");
-    const response = await fetcher(`${baseUrl.replace(/\/+$/, "")}${path}`, {
-      cache: "no-store",
-      method,
-      signal,
-      headers: {
-        Accept: "application/json",
-        Authorization: `tma ${raw}`,
-        ...(body === undefined ? {} : { "Content-Type": "application/json" }),
-      },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    });
-    const payload =
-      response.status === 204
-        ? undefined
-        : await response.json().catch(() => undefined);
+    const controller = new AbortController();
+    const abort = () => controller.abort();
+    if (signal?.aborted) abort();
+    else signal?.addEventListener("abort", abort, { once: true });
+    const timer = setTimeout(abort, 15000);
+    let response: Response;
+    let payload;
+    try {
+      response = await fetcher(`${baseUrl.replace(/\/+$/, "")}${path}`, {
+        method,
+        signal: controller.signal,
+        cache: "no-store",
+        headers: {
+          Accept: "application/json",
+          Authorization: `tma ${raw}`,
+          ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+        },
+        body: body === undefined ? undefined : JSON.stringify(body),
+      });
+      if (response.status !== 204) payload = await response.json().catch(() => undefined);
+    } catch (e) {
+      if (signal?.aborted) throw e;
+      if (controller.signal.aborted) throw new ApiError(0, "Сервер не ответил вовремя. Повторите попытку.");
+      throw new ApiError(0, "Не удалось связаться с сервером. Проверьте подключение и повторите.");
+    } finally {
+      clearTimeout(timer);
+      signal?.removeEventListener("abort", abort);
+    }
+    // Reading the JSON can fail after fetch has already received the headers.
+    if (signal?.aborted) throw signal.reason;
+    if (controller.signal.aborted) throw new ApiError(0, "Сервер не ответил вовремя. Повторите попытку.");
     if (!response.ok)
       throw new ApiError(
         response.status,
@@ -147,7 +163,7 @@ export function endpoints(request: ReturnType<typeof createClient>) {
       request(`/bookings/${id}/reschedule`, "POST", { newSlotId }),
     owned: (signal?: AbortSignal) =>
       request<{ eventId: string }[]>("/me/events", "GET", undefined, signal),
-    create: (body: EventRequest & { slots: SlotRequest[] }) =>
+    create: (body: EventRequest & { slots: SlotRequest[]; requestId?: string }) =>
       request<EventDto>("/events?publish=true", "POST", body),
     publish: (id: EntityId) => request(`/events/${id}/publish`, "POST"),
     update: (id: EntityId, body: EventRequest) =>
