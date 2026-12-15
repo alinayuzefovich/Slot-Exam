@@ -6,4 +6,4 @@ using System.Threading.Tasks;
 
 namespace Application.DTO;
 
-public record FullSlotDto(Guid slotId, DateTime startTime, DateTime endTime, int totalCapacity, int currentCapacity, bool isFull, bool isMine, bool isPast, bool isArchived);
+public record FullSlotDto(Guid slotId, DateTime startTime, DateTime endTime, int totalCapacity, int currentCapacity, bool isFull, bool isMine, bool isPast, bool isArchived, string? classroom);

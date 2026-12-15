@@ -12,6 +12,7 @@ import {
   groupSlotsByDay,
 } from "../../lib/formatDateTime";
 import type { Event } from "../../types/event";
+import { slotLocation } from "../../lib/slotLocation";
 import type { Slot } from "../../types/slot";
 import screen from "../../styles/event-screen.module.css";
 import styles from "./EventDetailsPage.module.css";
@@ -102,7 +103,7 @@ export function EventDetailsPage({
               );
             })}
           </DetailRow>
-          <DetailRow icon={LocationIcon} label={event.location} />
+          <DetailRow icon={LocationIcon} label={bookedSlot ? slotLocation(bookedSlot, event) : event.location} />
         </div>
 
         <h2 className={styles.sectionTitle}>Описание</h2>

@@ -67,6 +67,13 @@ public class Slot: AggregateRoot
         Location.SetClassroom(classroom);
     }
 
+    public void ChangeClassroom(string? classroom)
+    {
+        if (IsPast || IsArchived)
+            throw new InvalidOperationException("Аудиторию можно изменить только у предстоящего слота");
+        Location.SetClassroom(classroom);
+    }
+
     public Booking Book(Guid userId)
     {
         if (IsFull)

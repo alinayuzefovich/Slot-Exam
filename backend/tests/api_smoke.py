@@ -83,17 +83,17 @@ def main():
 
     start = datetime.now(timezone.utc) + timedelta(days=2)
 
-    def slot(offset):
+    def slot(offset, room=""):
         return {
             "startTime": (start + timedelta(minutes=offset)).isoformat().replace("+00:00", "Z"),
             "endTime": (start + timedelta(minutes=offset + 15)).isoformat().replace("+00:00", "Z"),
-            "capacity": 1, "classroom": "",
+            "capacity": 1, "classroom": room,
         }
 
     event = {
         "title": f"Сдача {key}", "description": "", "type": "lab",
         "street": "Главный корпус", "groupName": group, "cancelDeadlineHours": 12,
-        "slots": [slot(0), slot(20), slot(40)],
+        "slots": [slot(0, "Ауд. 101"), slot(20, "Ауд. 202"), slot(40)],
     }
     request("POST", "/events?publish=true", 409, outsider, event)
     _, created = request("POST", "/events?publish=true", 201, teacher, event)
@@ -110,6 +110,13 @@ def main():
 
     slots = sorted(request("GET", f"{path}/slots", 200, teacher)[1], key=lambda item: item["startTime"])
     first, second, third = (f'/slots/{item["slotId"]}' for item in slots)
+    assert [item["classroom"] for item in slots] == ["Ауд. 101", "Ауд. 202", ""]
+    request("PATCH", f"{first}/classroom", 404, student_one, {"classroom": "Ауд. 505"})
+    request("PATCH", f"{first}/classroom", 400, teacher, {"classroom": "X" * 81})
+    request("PATCH", f"{first}/classroom", 200, teacher, {"classroom": "  Ауд. 505, лабораторный корпус  "})
+    request("PATCH", f"{second}/classroom", 200, teacher, {"classroom": ""})
+    student_slots = sorted(request("GET", f"{path}/slots", 200, student_one)[1], key=lambda item: item["startTime"])
+    assert [item["classroom"] for item in student_slots] == ["Ауд. 505, лабораторный корпус", "", ""]
     request("POST", f"{first}/book", 404, outsider)
     request("DELETE", first, 404, student_one)
     request("POST", f"{path}/slots", 400, teacher, {"slots": [slot(5)]})
@@ -132,6 +139,9 @@ def main():
     mine = request("GET", "/me/bookings", 200, winner)[1]
     assert len(mine) == 1 and mine[0]["status"] == "Active" and mine[0]["slotId"] == slots[0]["slotId"]
     request("POST", f"{booking}/reschedule", 200, winner, {"newSlotId": slots[2]["slotId"]})
+    request("PATCH", f"{third}/classroom", 200, teacher, {"classroom": "Ауд. 888"})
+    student_slots = request("GET", f"{path}/slots", 200, winner)[1]
+    assert any(item["isMine"] and item["classroom"] == "Ауд. 888" for item in student_slots)
     request("DELETE", third, 204, teacher)
     request("POST", f"{path}/cancel", 204, teacher)
     assert all(b["status"] == "Cancelled" for b in request("GET", f"{path}/bookings", 200, teacher)[1])

@@ -108,6 +108,7 @@ export function restore(raw: string | null): Data {
           Number.isFinite(Date.parse(s.endAt)) &&
           Number.isInteger(s.capacity) &&
           s.capacity > 0 &&
+          (s.classroom === undefined || typeof s.classroom === "string") &&
           Date.parse(s.endAt) > Date.parse(s.startAt),
       ) ||
       !d.bookings.every(

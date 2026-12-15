@@ -4,6 +4,7 @@ import { EventKindTag } from "../../components/EventKindTag/EventKindTag";
 import { DesignIcon } from "../../components/DesignIcon/DesignIcon";
 import { canModify, dataNow, type Data, type Booking } from "../../state/store";
 import { formatDate, formatTimeRange } from "../../lib/formatDateTime";
+import { slotLocation } from "../../lib/slotLocation";
 import bookmarkEmpty from "../../assets/icons/bookmark-empty.svg";
 export function MyBookings({
   data,
@@ -75,6 +76,7 @@ export function MyBookings({
                 <p className="muted">
                   {formatDate(s.startAt)}, {formatTimeRange(s.startAt, s.endAt)}
                 </p>
+                <p className="muted">{slotLocation(s, e)}</p>
                 {canModify(data, b) ? (
                   <div className="row booking-actions">
                     <button
@@ -117,6 +119,7 @@ export function MyBookings({
                     {formatDate(s.startAt)},{" "}
                     {formatTimeRange(s.startAt, s.endAt)}
                   </p>
+                  <p className="muted">{slotLocation(s, e)}</p>
                   {b.cancelledReason && (
                     <p className="muted cancellation-reason">
                       {b.cancelledReason}

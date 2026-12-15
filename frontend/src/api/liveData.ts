@@ -10,7 +10,8 @@ export type OrganizerAction =
   | { kind: "settings"; event: Event }
   | { kind: "add"; eventId: EntityId; slots: Slot[] }
   | { kind: "remove"; target: "event" | "slot" | "booking"; id: EntityId }
-  | { kind: "publish"; id: EntityId };
+  | { kind: "publish"; id: EntityId }
+  | { kind: "classroom"; id: EntityId; classroom: string };
 
 export const eventPayload = (event: Event) => ({
   title: event.title,
@@ -25,7 +26,7 @@ export const slotPayload = (slot: Slot) => ({
   startTime: slot.startAt,
   endTime: slot.endAt,
   capacity: slot.capacity,
-  classroom: "",
+  classroom: slot.classroom?.trim() ?? "",
 });
 
 export const profilePayload = (profile: Profile) => ({
@@ -40,6 +41,7 @@ export function changeSchedule(api: Api, action: OrganizerAction) {
   switch (action.kind) {
     case "settings": return api.update(action.event.id, eventPayload(action.event));
     case "add": return api.addSlots(action.eventId, action.slots.map(slotPayload));
+    case "classroom": return api.updateClassroom(action.id, action.classroom);
     case "publish": return api.publish(action.id);
     case "remove":
       if (action.target === "event") return api.cancelEvent(action.id);
@@ -67,6 +69,7 @@ export async function loadLiveData(api: Api, signal?: AbortSignal): Promise<Data
       capacity: time.totalCapacity,
       booked: time.currentCapacity,
       deleted: time.isArchived,
+      classroom: time.classroom ?? undefined,
     })).sort((a, b) => Date.parse(a.startAt) - Date.parse(b.startAt));
     const dateLabel = [...new Set(slots.filter((slot) => !slot.deleted)
       .map((slot) => formatDate(slot.startAt)))].join(", ");

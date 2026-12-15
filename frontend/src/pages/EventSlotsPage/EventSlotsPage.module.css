@@ -96,3 +96,11 @@
   background: var(--color-accent-soft);
   border-color: var(--color-accent-primary);
 }
+
+.classroom {
+  flex: 1 0 100%;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  font-weight: normal;
+  overflow-wrap: anywhere;
+}

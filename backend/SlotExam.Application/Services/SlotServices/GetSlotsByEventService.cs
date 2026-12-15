@@ -41,7 +41,8 @@ public class GetSlotsByEventService: IReturnService<GetSlotsByEventQuery, IEnume
                     slot.IsFull,
                     isSlotBooked,
                     slot.IsPast,
-                    slot.IsArchived
+                    slot.IsArchived,
+                    slot.Location.ClassRoom
                 ));    
         }
 

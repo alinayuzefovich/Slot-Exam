@@ -198,8 +198,8 @@ namespace SlotExam.Infrastructure.Migrations
 
                             b1.Property<string>("ClassRoom")
                                 .IsRequired()
-                                .HasMaxLength(20)
-                                .HasColumnType("character varying(20)")
+                                .HasMaxLength(80)
+                                .HasColumnType("character varying(80)")
                                 .HasColumnName("classroom");
 
                             b1.HasKey("SlotId");

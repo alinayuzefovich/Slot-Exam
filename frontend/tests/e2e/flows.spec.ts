@@ -93,15 +93,26 @@ test("teacher creates event, invalid schedule blocked, manages slots", async ({
   ).toBeDisabled();
   await page.getByLabel("Конец", { exact: true }).fill("13:00");
   await page.getByRole("button", { name: "Далее", exact: true }).click();
+  const classrooms = page.getByLabel(/Аудитория слота/);
+  await classrooms.nth(0).fill("Ауд. 101");
+  await classrooms.nth(1).fill("Ауд. 202");
+  await page.reload();
+  await expect(classrooms.nth(1)).toHaveValue("Ауд. 202");
   await page.getByRole("button", { name: "Опубликовать" }).click();
   await expect(
     page.getByRole("heading", { name: "Мероприятие опубликовано" }),
   ).toBeVisible();
+  const invitation = await page.getByLabel("Ссылка для студентов").inputValue();
   await page.getByRole("button", { name: "Открыть мероприятие" }).click();
   await page.getByRole("tab", { name: "Слоты", exact: true }).click();
   await expect(page.getByRole("button", { name: /Убрать слот/ })).toHaveCount(
     9,
   );
+  await expect(page.getByText("Ауд. 202", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: /Изменить аудиторию слота 10:20/ }).click();
+  await page.getByLabel("Аудитория слота", { exact: true }).fill("Ауд. 305");
+  await page.getByRole("button", { name: "Сохранить аудиторию" }).click();
+  await expect(page.getByText("Ауд. 305", { exact: true })).toBeVisible();
   await page
     .getByRole("button", { name: /Убрать слот/ })
     .first()
@@ -113,6 +124,16 @@ test("teacher creates event, invalid schedule blocked, manages slots", async ({
   await expect(page.getByRole("button", { name: /Убрать слот/ })).toHaveCount(
     8,
   );
+
+  await page.goto(invitation);
+  await page.getByRole("button", { name: "Выбрать время" }).click();
+  const movedRoom = page.getByRole("button", { name: /10:20–10:35.*Ауд. 305/ });
+  await movedRoom.click();
+  await expect(page.getByRole("dialog").getByText("Ауд. 305")).toBeVisible();
+  await page.getByRole("button", { name: "Записаться", exact: true }).click();
+  await expect(page.getByText("Ауд. 305", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "К моим записям" }).click();
+  await expect(page.getByText("Ауд. 305", { exact: true })).toBeVisible();
 });
 test("320px layouts and all local images load", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 740 });

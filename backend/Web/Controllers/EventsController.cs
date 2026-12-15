@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using Domain.Enums;
+using Domain.ValueTypes;
 using Domain.Repositories;
 using Application.Commands;
 using Application.DTO;
@@ -9,7 +10,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Web.Controllers;
 
-public record CreateSlotRequest(DateTime StartTime, DateTime EndTime, [Range(1, 100)] int Capacity, [StringLength(20)] string Classroom);
+public record CreateSlotRequest(DateTime StartTime, DateTime EndTime, [Range(1, 100)] int Capacity, [StringLength(Location.ClassroomMaxLength)] string? Classroom);
 
 public record CreateEventRequest([Required, StringLength(180)] string Title, [StringLength(2000)] string? Description,
     [RegularExpression("lab|colloquium|test|exam")] string Type, [Range(-1, 168)] int CancelDeadlineHours,
@@ -69,7 +70,7 @@ public class EventsController : ControllerBase
 
     private static IEnumerable<CreateSlotCommand> ToCommands(IEnumerable<CreateSlotRequest>? slots)
         => (slots ?? Enumerable.Empty<CreateSlotRequest>())
-            .Select(s => new CreateSlotCommand(s.StartTime, s.EndTime, s.Capacity, s.Classroom));
+            .Select(s => new CreateSlotCommand(s.StartTime, s.EndTime, s.Capacity, s.Classroom ?? ""));
 
     private async Task<Guid?> ResolveGroup(string? name, CancellationToken ct)
         => string.IsNullOrWhiteSpace(name) ? null :

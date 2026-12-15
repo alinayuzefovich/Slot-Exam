@@ -91,6 +91,7 @@ type SlotDto = {
   totalCapacity: number;
   currentCapacity: number;
   isArchived: boolean;
+  classroom: string | null;
 };
 
 type BookingDto = {
@@ -154,6 +155,8 @@ export function endpoints(request: ReturnType<typeof createClient>) {
     cancelEvent: (id: EntityId) => request(`/events/${id}/cancel`, "POST"),
     addSlots: (id: EntityId, slots: SlotRequest[]) =>
       request(`/events/${id}/slots`, "POST", { slots }),
+    updateClassroom: (id: EntityId, classroom: string) =>
+      request(`/slots/${id}/classroom`, "PATCH", { classroom }),
     deleteSlot: (id: EntityId) => request(`/slots/${id}`, "DELETE"),
     records: (id: string, signal?: AbortSignal) =>
       request<BookingDto[]>(`/events/${id}/bookings`, "GET", undefined, signal),

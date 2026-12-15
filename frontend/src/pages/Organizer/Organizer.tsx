@@ -13,6 +13,8 @@ import {
   type Day,
 } from "../../state/store";
 import { DesignIcon } from "../../components/DesignIcon/DesignIcon";
+import { ClassroomEditor, SlotClassrooms } from "./SlotClassrooms";
+import { slotLocation, slotWindow } from "../../lib/slotLocation";
 import { Settings, Helpers, SlotAdder } from "./OrganizerPanels";
 import { eventLink } from "../../lib/eventLink";
 import type { Event, EventKind } from "../../types/event";
@@ -50,6 +52,7 @@ export function Creator({
             };
             days: Day[];
             step: number;
+            classrooms?: Record<string, string>;
           })
         : null;
     } catch {
@@ -80,20 +83,23 @@ export function Creator({
       },
     ],
   );
+  const [classrooms, setClassrooms] = useState(() => Object.fromEntries(
+    Object.entries(draft?.classrooms ?? {}).filter(([, value]) => typeof value === "string"),
+  ));
   const [draftError, setDraftError] = useState(false);
   useEffect(() => {
     const timer = window.setTimeout(() => {
       try {
         localStorage.setItem(
           draftKey,
-          JSON.stringify({ form, days, step }),
+          JSON.stringify({ form, days, step, classrooms }),
         );
       } catch {
         setDraftError(true);
       }
     }, 0);
     return () => window.clearTimeout(timer);
-  }, [form, days, step, draftKey]);
+  }, [form, days, step, classrooms, draftKey]);
   let preview: ReturnType<typeof generateSlots> = [],
     validation = "";
   try {
@@ -129,7 +135,10 @@ export function Creator({
       organizer: data.profile.fullName,
       dateLabel: days.map((d) => formatDate(`${d.date}T12:00:00`)).join(", "),
     };
-    const slots = generateSlots(days, id, nextDemoId(data.slots), dataNow(data));
+    const firstId = nextDemoId(data.slots);
+    const slots = preview.map((slot, index) => ({
+      ...slot, eventId: id, id: firstId + index, classroom: classrooms[slotWindow(slot)]?.trim(),
+    }));
     setPublishing(true);
     setError("");
     try {
@@ -498,12 +507,11 @@ export function Creator({
               {preview.length} слотов ·{" "}
               {preview.reduce((n, s) => n + s.capacity, 0)} мест
             </p>
-            {preview.map((s) => (
-              <p key={s.id}>
-                {formatDate(s.startAt)}, {formatTimeRange(s.startAt, s.endAt)}
-              </p>
-            ))}
+
           </div>
+          <SlotClassrooms slots={preview} values={classrooms} location={form.location}
+            onChange={(key, value) => setClassrooms((previous) => ({ ...previous, [key]: value }))}
+          />
           <footer className="screen-footer wizard-footer">
             <button className="primary-button" onClick={publish} disabled={publishing}>
               Опубликовать
@@ -537,11 +545,13 @@ export function Manage({
     kind: "booking" | "slot" | "event";
     id: EntityId;
   } | null>(null);
+  const [classroomSlotId, setClassroomSlotId] = useState<EntityId>();
   const [message, setMessage] = useState("");
   const [day, setDay] = useState("all");
   const [occupied, setOccupied] = useState(false);
   const event = data.events.find((e) => e.id === eventId)!;
   const slots = countedSlots(data).filter((s) => s.eventId === eventId);
+  const classroomSlot = slots.find((slot) => slot.id === classroomSlotId);
   const allowed =
     data.owned.includes(eventId) &&
     data.profile.role === "teacher" &&
@@ -691,6 +701,7 @@ export function Manage({
                       <h2>
                         {formatDate(s.startAt)} ·{" "}
                         {formatTimeRange(s.startAt, s.endAt)}
+                        <span className="slot-record-location">{slotLocation(s, event)}</span>
                       </h2>
                       <span>
                         {s.booked}/{s.capacity}
@@ -726,7 +737,7 @@ export function Manage({
                       visible
                         .map(
                           (s) =>
-                            `${formatDate(s.startAt)} ${formatTimeRange(s.startAt, s.endAt)}: ${
+                            `${formatDate(s.startAt)} ${formatTimeRange(s.startAt, s.endAt)} · ${slotLocation(s, event)}: ${
                               participants(s.id)
                                 .map((b) => b.name)
                                 .join(", ") || "Свободно"
@@ -752,6 +763,14 @@ export function Manage({
                       <div>
                         <strong>{formatTimeRange(s.startAt, s.endAt)}</strong>
                         <p>{formatDate(s.startAt)}</p>
+                        <p>{slotLocation(s, event)}</p>
+                        {event.status !== "cancelled" && Date.parse(s.startAt) > dataNow(data) && (
+                          <button type="button" className="link-button"
+                            aria-label={`Изменить аудиторию слота ${formatTimeRange(s.startAt, s.endAt)}`}
+                            onClick={() => setClassroomSlotId(s.id)}>
+                            Изменить аудиторию
+                          </button>
+                        )}
                       </div>
                       <span
                         className={`badge ${s.booked === 0 ? "green" : s.booked === s.capacity ? "" : "blue"}`}
@@ -772,6 +791,7 @@ export function Manage({
                   <SlotAdder
                     data={data}
                     eventId={eventId}
+                    location={event.location}
                     onChange={onChange}
                     busy={busy}
                   />
@@ -807,6 +827,23 @@ export function Manage({
             </footer>
           )}
         </>
+      )}
+      {allowed && classroomSlot && (
+        <ClassroomEditor
+          key={classroomSlot.id}
+          slot={classroomSlot}
+          location={event.location}
+          choices={slots.flatMap((slot) => slot.classroom ? [slot.classroom] : [])}
+          busy={busy}
+          onClose={() => setClassroomSlotId(undefined)}
+          onSave={async (classroom) => {
+            await onChange({
+              ...data,
+              slots: data.slots.map((slot) => slot.id === classroomSlot.id ? { ...slot, classroom } : slot),
+            }, { kind: "classroom", id: classroomSlot.id, classroom });
+            setMessage("Аудитория сохранена");
+          }}
+        />
       )}
       {target && (
         <Modal

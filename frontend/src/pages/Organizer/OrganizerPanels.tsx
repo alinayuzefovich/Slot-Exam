@@ -1,3 +1,6 @@
+import type { Slot } from "../../types/slot";
+import { slotWindow } from "../../lib/slotLocation";
+import { SlotClassrooms } from "./SlotClassrooms";
 import type { OrganizerAction } from "../../api/liveData";
 import { nextDemoId, type EntityId } from "../../types/entityId.ts";
 import { useState } from "react";
@@ -230,11 +233,13 @@ export function Helpers({
 export function SlotAdder({
   data,
   eventId,
+  location,
   onChange,
   busy,
 }: {
   data: Data;
   eventId: EntityId;
+  location: string;
   onChange: (d: Data, action: OrganizerAction) => Promise<void>;
   busy?: boolean;
 }) {
@@ -247,6 +252,18 @@ export function SlotAdder({
     capacity: 3,
   });
   const [message, setMessage] = useState("");
+  const [classrooms, setClassrooms] = useState<Record<string, string>>({});
+  let slots: Slot[] = [];
+  let validation = "";
+  try {
+    slots = generateSlots([day], eventId, nextDemoId(data.slots), dataNow(data));
+    if (slots.some((slot) => countedSlots(data).some((existing) =>
+      existing.eventId === eventId && Date.parse(existing.startAt) < Date.parse(slot.endAt) &&
+      Date.parse(existing.endAt) > Date.parse(slot.startAt))))
+      validation = "Окно пересекается с существующими слотами";
+  } catch (e) {
+    validation = (e as Error).message;
+  }
   return (
     <details className="surface">
       <summary>Добавить слоты</summary>
@@ -256,25 +273,11 @@ export function SlotAdder({
           if (busy) return;
           try {
             assertOwner(data, eventId);
-            const slots = generateSlots(
-              [day],
-              eventId,
-              nextDemoId(data.slots),
-              dataNow(data),
-            );
-            if (
-              slots.some((s) =>
-                countedSlots(data).some(
-                  (x) =>
-                    x.eventId === eventId &&
-                    Date.parse(x.startAt) < Date.parse(s.endAt) &&
-                    Date.parse(x.endAt) > Date.parse(s.startAt),
-                ),
-              )
-            )
-              throw new Error("Окно пересекается с существующими слотами");
-            await onChange({ ...data, slots: [...data.slots, ...slots] }, { kind: "add", eventId, slots });
-            setMessage(`Добавлено слотов: ${slots.length}`);
+            if (validation) throw new Error(validation);
+            const assigned = slots.map((slot) => ({ ...slot, classroom: classrooms[slotWindow(slot)]?.trim() }));
+            await onChange({ ...data, slots: [...data.slots, ...assigned] }, { kind: "add", eventId, slots: assigned });
+            setClassrooms({});
+            setMessage(`Добавлено слотов: ${assigned.length}`);
           } catch (e) {
             setMessage((e as Error).message);
           }
@@ -322,6 +325,9 @@ export function SlotAdder({
           />
         </label>
         <p className="muted">Слоты по 15 минут с интервалом 5 минут.</p>
+        {!validation && <SlotClassrooms slots={slots} values={classrooms} location={location}
+          onChange={(key, value) => setClassrooms((previous) => ({ ...previous, [key]: value }))}
+        />}
         <button className="primary-button" disabled={busy}>Добавить в расписание</button>
         {message && (
           <p className="info-panel" role="status">

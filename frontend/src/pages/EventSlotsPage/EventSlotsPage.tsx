@@ -112,6 +112,7 @@ export function EventSlotsPage({
                     {full && !mine && <ThemedIcon src={FullIcon} alt="" />}
                     {status}
                   </span>
+                  {slot.classroom && <span className={styles.classroom}>{slot.classroom}</span>}
                 </button>
               );
             })}

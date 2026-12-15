@@ -4,6 +4,7 @@ import CalendarIcon from "../../assets/icons/calendar.svg";
 import ClockIcon from "../../assets/icons/clock.svg";
 import { formatDayHeading, formatTimeRange } from "../../lib/formatDateTime";
 import type { Event } from "../../types/event";
+import { slotLocation } from "../../lib/slotLocation";
 import type { Slot } from "../../types/slot";
 import styles from "./BookingSummary.module.css";
 
@@ -27,13 +28,12 @@ export function BookingSummary({ event, slot, confirmed = false }: Props) {
         <ThemedIcon className={styles.scheduleIcon} src={ClockIcon} alt="" />
         {formatTimeRange(slot.startAt, slot.endAt)}
       </div>
-      {confirmed ? (
+      <div className={styles.location}>{slotLocation(slot, event)}</div>
+      {confirmed && (
         <div className={`${styles.row} ${styles.reminder}`}>
           <ThemedIcon src={BellIcon} alt="" />
           Уведомления в деморежиме не отправляются.
         </div>
-      ) : (
-        <div className={styles.location}>{event.location}</div>
       )}
     </div>
   );
