@@ -6,16 +6,62 @@ services:
     environment:
       POSTGRES_DB: university_booking
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-    ports:
-      - "5432:5432"
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?задайте POSTGRES_PASSWORD в .env}
+    # порт наружу НЕ публикуем: к БД ходит только api внутри сети compose
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d university_booking"]
       interval: 5s
       timeout: 5s
-      retries: 5
+      retries: 10
+
+  # одноразовая задача: применяет миграции и завершается
+  migrate:
+    build: ./backend
+    command: ["--migrate"]
+    restart: "no"
+    environment:
+      ConnectionStrings__Default: Host=db;Port=5432;Database=university_booking;Username=postgres;Password=${POSTGRES_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    build: ./backend
+    container_name: slot-exam-api
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__Default: Host=db;Port=5432;Database=university_booking;Username=postgres;Password=${POSTGRES_PASSWORD}
+      Telegram__BotToken: ${TELEGRAM_BOT_TOKEN:?задайте TELEGRAM_BOT_TOKEN в .env}
+      Cors__Origins__0: https://${DOMAIN}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE_URL: https://${DOMAIN}/api
+        VITE_TELEGRAM_APP_LINK: ${TELEGRAM_APP_LINK}
+        VITE_DEMO_MODE: "false"
+    container_name: slot-exam-web
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?задайте DOMAIN в .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - api
 
 volumes:
   postgres_data:
+  caddy_data:
+  caddy_config:
