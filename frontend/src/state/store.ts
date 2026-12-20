@@ -22,6 +22,7 @@ export type Profile = {
   notifications: boolean;
 };
 export type Data = {
+  groups?: import("../lib/groups").Group[];
   version: 1;
   events: Event[];
   slots: Slot[];
@@ -62,7 +63,7 @@ export function seed(): Data {
     bookings,
     profile: {
       fullName: "",
-      group: "ФИИТ-201",
+      group: "ФТ-201",
       role: "student",
       verified: false,
       notifications: true,

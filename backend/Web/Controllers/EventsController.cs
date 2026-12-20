@@ -21,7 +21,7 @@ public record CreateEventRequest([Required, StringLength(180)] string Title, [St
 public record EditEventRequest([Required, StringLength(180)] string Title, [StringLength(2000)] string? Description,
     [RegularExpression("lab|colloquium|test|exam")] string Type, [Range(-1, 168)] int CancelDeadlineHours,
     [StringLength(100)] string? City, [Required, StringLength(100)] string Street,
-    [StringLength(20)] string? HouseNumber, string? GroupName);
+    [StringLength(20)] string? HouseNumber, string? GroupName, Guid[]? AttachedGroups = null);
 
 public record JoinEventRequest(string InviteCode);
 
@@ -77,6 +77,20 @@ public class EventsController : ControllerBase
             (await _groups.GetByNameAsync(name.Trim(), ct))?.Id
                 ?? throw new ArgumentException($"Группа «{name}» не найдена");
 
+    private async Task<Guid[]?> ResolveGroups(string? name, IEnumerable<Guid>? ids, CancellationToken ct)
+    {
+        if (ids is null)
+            return await ResolveGroup(name, ct) is Guid id ? [id] : null;
+
+        var groups = ids.Distinct().ToArray();
+        if (groups.Length == 0)
+            throw new ArgumentException("Выберите хотя бы одну группу");
+        foreach (var group in groups)
+            if (await _groups.GetByIdAsync(group, ct) is null)
+                throw new ArgumentException("Выбранная группа не найдена");
+        return groups;
+    }
+
     [HttpPost("join")]
     public async Task<IActionResult> Join([FromBody] JoinEventRequest request, CancellationToken ct)
     {
@@ -99,8 +113,7 @@ public class EventsController : ControllerBase
     public async Task<IActionResult> CreateEvent([FromBody] CreateEventRequest r, [FromQuery] bool publish, CancellationToken ct)
     {
         var address = $"{r.City}, {r.Street}, {r.HouseNumber}";
-        var groups = await ResolveGroup(r.GroupName, ct) is Guid groupId
-            ? [groupId] : r.AttachedGroups ?? Enumerable.Empty<Guid>();
+        var groups = await ResolveGroups(r.GroupName, r.AttachedGroups, ct) ?? [];
         var slots = ToCommands(r.Slots).ToArray();
         if (slots.Length is < 1 or > 1000)
             throw new ArgumentException("Добавьте от 1 до 1000 слотов");
@@ -145,10 +158,10 @@ public class EventsController : ControllerBase
         var address = $"{r.City}, {r.Street}, {r.HouseNumber}";
         return await ChangeOwned(id, async () =>
         {
-            var groupId = await ResolveGroup(r.GroupName, ct);
+            var groups = await ResolveGroups(r.GroupName, r.AttachedGroups, ct);
             await _edit.HandleAsync(new EditEventDescriptionCommand(
                 id, r.Title.Trim(), r.Description ?? "", r.Type, address, r.CancelDeadlineHours,
-                r.City ?? "", r.Street.Trim(), r.HouseNumber ?? "", groupId), ct);
+                r.City ?? "", r.Street.Trim(), r.HouseNumber ?? "", groups), ct);
             return NoContent();
         }, ct);
     }

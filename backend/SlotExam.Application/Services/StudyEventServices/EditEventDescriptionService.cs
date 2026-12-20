@@ -28,7 +28,7 @@ public class EditEventDescriptionService: INoReturnService<EditEventDescriptionC
         var newDescription = new EventDescription(command.title, command.descriprion, command.type, 
             new Address(command.city, command.street, command.houseNumber), command.cancelDeadlineHours);
 
-        e.UpdateDescription(newDescription, command.groupId);
+        e.UpdateDescription(newDescription, command.groupIds);
 
         await _events.UpdateAsync(e, ct);
     }

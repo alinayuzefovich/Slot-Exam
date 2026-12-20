@@ -47,13 +47,13 @@ public class StudyEvent: AggregateRoot
         return slot;
     }
 
-    public void UpdateDescription(EventDescription description, Guid? groupId)
+    public void UpdateDescription(EventDescription description, Guid[]? groupIds)
     {
         Description = description;
-        if (groupId is Guid id && (GroupIds.Count != 1 || GroupIds[0] != id))
+        if (groupIds is not null && !GroupIds.SequenceEqual(groupIds))
         {
             GroupIds.Clear();
-            GroupIds.Add(id);
+            GroupIds.AddRange(groupIds);
         }
     }
 

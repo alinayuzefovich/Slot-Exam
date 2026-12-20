@@ -1,3 +1,5 @@
+import { GroupPicker } from "./GroupPicker";
+import { groupOptions } from "../../lib/groups";
 import type { Slot } from "../../types/slot";
 import { slotWindow } from "../../lib/slotLocation";
 import { SlotClassrooms } from "./SlotClassrooms";
@@ -27,7 +29,9 @@ export function Settings({
   busy?: boolean;
   onCancel: () => void;
 }) {
-  const [form, setForm] = useState(event);
+  const options = groupOptions(data);
+  const originalIds = event.groupIds ?? options.filter((g) => g.groupName === event.group).map((g) => g.groupId);
+  const [form, setForm] = useState({ ...event, groupIds: originalIds });
   const [message, setMessage] = useState("");
   return (
     <form
@@ -45,7 +49,11 @@ export function Settings({
                 ? { ...form, title: form.title.trim(), status: x.status }
                 : x,
             ),
-          }, { kind: "settings", event: form });
+          }, {
+            kind: "settings", event: form,
+            groupsChanged: form.groupIds.length !== originalIds.length ||
+              form.groupIds.some((id) => !originalIds.includes(id)),
+          });
           setMessage("Настройки сохранены");
         } catch (e) {
           setMessage((e as Error).message);
@@ -61,15 +69,11 @@ export function Settings({
           onChange={(e) => setForm({ ...form, title: e.target.value })}
         />
       </label>
-      <label>
-        Группа
-        <input
-          required
-          value={form.group}
-          maxLength={80}
-          onChange={(e) => setForm({ ...form, group: e.target.value })}
-        />
-      </label>
+      <GroupPicker
+        options={options}
+        selected={form.groupIds}
+        onChange={(selection) => setForm({ ...form, ...selection })}
+      />
       <label>
         Аудитория или место
         <input
