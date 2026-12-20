@@ -18,7 +18,7 @@ public class EditEventDescriptionService: INoReturnService<EditEventDescriptionC
     private ISlotRepository _slots;
     private IUserRepository _users;
 
-    public EditEventDescriptionService(IStudyEventRepository events, IBookingRepository bookings,\
+    public EditEventDescriptionService(IStudyEventRepository events, IBookingRepository bookings,
         ISlotRepository slots, IUserRepository users)
     {
         _events = events;
