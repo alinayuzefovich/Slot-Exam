@@ -32,35 +32,35 @@ public class EditEventDescriptionService: INoReturnService<EditEventDescriptionC
         var e = await _events.GetByIdAsync(command.eventId, ct)
             ?? throw new KeyNotFoundException($"Нет события с id {command.eventId}");
 
-        var newDescription = new EventDescription(command.title, command.descriprion, command.type, 
+        var newDescription = new EventDescription(command.title, command.descriprion, command.type,
             new Address(command.city, command.street, command.houseNumber), command.cancelDeadlineHours);
 
-        var slots = await _slots.GetByEventIdAsync(command.eventId, ct);
-        
-        foreach (var groupId in e.GroupIds)
+        var removedGroupIds = command.groupIds is null
+            ? new HashSet<Guid>()
+            : e.GroupIds.Where(g => !command.groupIds.Contains(g)).ToHashSet();
+
+        if (removedGroupIds.Count > 0)
         {
-            if (command.groupIds is null || !command.groupIds.Contains(groupId))
+            var slots = await _slots.GetByEventIdAsync(command.eventId, ct);
+
+            foreach (var slot in slots)
             {
-                foreach (var slot in slots)
+                var bookings = await _bookings.GetBySlotIdAsync(slot.Id, ct);
+
+                foreach (var booking in bookings.Where(b => b.Status == BookingStatus.Active))
                 {
-                    var bookings = await _bookings.GetBySlotIdAsync(slot.Id, ct);
+                    var owner = await _users.GetByIdAsync(booking.OwnerId, ct)
+                        ?? throw new KeyNotFoundException($"Нет пользователя с id {booking.OwnerId}");
 
-                    foreach (var booking in bookings)
+                    if (removedGroupIds.Contains(owner.GroupId))
                     {
-                        var owner = await _users.GetByIdAsync(booking.OwnerId, ct)
-                            ?? throw new KeyNotFoundException($"Нет пользователя с id {booking.OwnerId}");
-
-                        if (owner.GroupId == groupId)
-                        {
-                            booking.Cancel();
-                            slot.CancelBooking();
-                        }
+                        booking.Cancel();
+                        slot.CancelBooking();
                     }
-
-                    await _slots.UpdateAsync(slot, ct); 
                 }
             }
         }
+
         e.UpdateDescription(newDescription, command.groupIds);
 
         await _events.UpdateAsync(e, ct);
