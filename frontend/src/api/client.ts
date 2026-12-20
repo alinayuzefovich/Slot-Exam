@@ -1,3 +1,4 @@
+import type { Group } from "../lib/groups";
 import type { EntityId } from "../types/entityId.ts";
 
 export class ApiError extends Error {
@@ -97,6 +98,7 @@ type EventDto = {
   address: string;
   cancelDeadlineHours: number;
   organizerName: string | null;
+  groupIds: string[];
   groupName: string | null;
 };
 
@@ -130,7 +132,7 @@ type EventRequest = {
   type: string;
   description: string;
   street: string;
-  groupName: string;
+  attachedGroups?: string[];
   cancelDeadlineHours: number;
 };
 
@@ -147,7 +149,7 @@ export function endpoints(request: ReturnType<typeof createClient>) {
     universities: (signal?: AbortSignal) =>
       request<{ id: string; name: string }[]>("/universities", "GET", undefined, signal),
     groups: (id: string, signal?: AbortSignal) =>
-      request<{ groupName: string }[]>(`/universities/${id}/groups`, "GET", undefined, signal),
+      request<Group[]>(`/universities/${id}/groups`, "GET", undefined, signal),
     events: (signal?: AbortSignal) =>
       request<{ eventId: string }[]>("/events", "GET", undefined, signal),
     event: (id: string, signal?: AbortSignal) =>

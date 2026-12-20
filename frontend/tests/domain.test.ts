@@ -1,3 +1,4 @@
+import { eventPayload, loadLiveData } from "../src/api/liveData.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -174,4 +175,23 @@ test("organizer operations reject users without the role or event ownership", as
   d.profile.verified = true;
   d.owned = [];
   assert.throws(() => deleteSlot(d, 1), /Нет прав/);
+});
+
+test("multi-group events keep all IDs even when the catalog is offline", async () => {
+  const ids = ["a", "b"];
+  const api = {
+    me: async () => ({ universityName: "УрФУ", id: "teacher" }),
+    owned: async () => [{ eventId: "event" }],
+    events: async () => [], mine: async () => [], records: async () => [], slots: async () => [],
+    event: async () => ({ groupName: "ФТ-201", groupIds: ids, address: "101" }),
+    universities: async () => [{ id: "uni", name: "УрФУ" }],
+    groups: async () => ids.map((groupId, i) => ({ groupId, groupName: `ФТ-20${i + 1}` })),
+  } as unknown as ReturnType<typeof endpoints>;
+  const [event] = (await loadLiveData(api)).events;
+  assert.equal(event.group, "ФТ-201, ФТ-202");
+  assert.deepEqual(eventPayload(event).attachedGroups, ids);
+  assert.equal("attachedGroups" in eventPayload(event, false), false);
+  assert.equal("groupName" in eventPayload(event, false), false);
+  api.groups = async () => { throw new Error("offline"); };
+  assert.deepEqual((await loadLiveData(api)).events[0].groupIds, ids);
 });

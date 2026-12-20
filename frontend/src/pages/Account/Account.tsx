@@ -1,3 +1,4 @@
+import { demoGroups } from "../../lib/groups";
 import type { endpoints } from "../../api/client";
 import { ThemedIcon } from "../../components/ThemedIcon/ThemedIcon";
 import { useEffect, useState } from "react";
@@ -168,6 +169,7 @@ export function Account({
   const names = profile.fullName.trim().split(/\s+/);
   const [p, setP] = useState({
     ...profile,
+    group: onboarding && profile.role === "student" ? "" : profile.group,
     lastName: profile.lastName ?? names[0] ?? "",
     firstName: profile.firstName ?? names.slice(1).join(" "),
     institution: profile.institution ?? "",
@@ -177,7 +179,19 @@ export function Account({
   const teacher = p.role === "teacher";
   const [submitError, setSubmitError] = useState("");
   const [universities, setUniversities] = useState<{ id: string; name: string }[]>([]);
-  const [groups, setGroups] = useState<{ groupName: string }[]>([]);
+  const [groups, setGroups] = useState<{ groupName: string }[] | null>(catalog ? null : demoGroups);
+  const [groupError, setGroupError] = useState("");
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(-1);
+  const query = p.group.trim().toLowerCase();
+  const matches = groups?.filter((g) => g.groupName.toLowerCase().includes(query)) ?? [];
+  const exact = matches.find((g) => g.groupName.toLowerCase() === query);
+  const expanded = open && matches.length > 0;
+  const chooseGroup = (name: string) => {
+    update("group", name);
+    setOpen(false);
+    setActive(-1);
+  };
   const universityId = universities.find((entry) => entry.name === p.institution)?.id;
   useEffect(() => {
     if (!catalog) return;
@@ -186,15 +200,27 @@ export function Account({
     return () => controller.abort();
   }, [catalog]);
   useEffect(() => {
-    if (!catalog || !universityId) return;
+    if (!catalog || !universityId || teacher) return;
     const controller = new AbortController();
-    void catalog.groups(universityId, controller.signal).then(setGroups).catch(() => {});
+    void catalog.groups(universityId, controller.signal).then((items) => {
+      if (!controller.signal.aborted) setGroups(items);
+    }).catch(() => {
+      if (!controller.signal.aborted) setGroupError("Не удалось загрузить группы. Обновите страницу");
+    });
     return () => controller.abort();
-  }, [catalog, universityId]);
+  }, [catalog, universityId, teacher]);
   const update = (key: keyof typeof p, value: string) => {
-    setP({ ...p, [key]: value });
-    if (key === "institution") setGroups([]);
-    setErrors({ ...errors, [key]: "" });
+    if (key === "institution" && !teacher) {
+      setGroups(catalog ? null : demoGroups);
+      setGroupError("");
+      setOpen(false);
+      setActive(-1);
+      setP({ ...p, institution: value, group: "" });
+      setErrors({ ...errors, institution: "", group: "" });
+    } else {
+      setP({ ...p, [key]: value });
+      setErrors({ ...errors, [key]: "" });
+    }
     setSaved(false);
   };
   async function submit(e: React.FormEvent) {
@@ -205,7 +231,10 @@ export function Account({
     if (!p.lastName.trim()) next.lastName = "Укажите фамилию";
     if (!p.firstName.trim()) next.firstName = "Укажите имя";
     if (!p.institution.trim()) next.institution = "Укажите учебное заведение";
+    else if (catalog && !universityId) next.institution = "Выберите учебное заведение из списка";
     if (!teacher && !p.group.trim()) next.group = "Укажите группу";
+    else if (!teacher && !exact && (onboarding || p.group !== profile.group || p.institution !== profile.institution))
+      next.group = groupError || "Выберите группу из списка";
     setErrors(next);
     if (Object.keys(next).length) {
       requestAnimationFrame(() =>
@@ -222,7 +251,7 @@ export function Account({
       firstName: p.firstName.trim(),
       fullName: `${p.lastName.trim()} ${p.firstName.trim()}`,
       institution: p.institution.trim(),
-      group: p.group.trim(),
+      group: exact?.groupName ?? p.group.trim(),
       verified: teacher,
       });
       setSaved(true);
@@ -286,28 +315,66 @@ export function Account({
           ]).map((name) => <option key={name} value={name} />)}
         </datalist>
         {!teacher && (
-          <label>
-            Группа
+          <div className="profile-group">
+            <label htmlFor="profile-group">Группа</label>
             <input
-              aria-label="Группа"
-              list={catalog ? "profile-groups" : undefined}
+              id="profile-group"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded={expanded}
+              aria-controls="profile-groups"
+              aria-activedescendant={expanded && active >= 0 ? `group-${active}` : undefined}
+              autoComplete="off"
               value={p.group}
               maxLength={80}
-              placeholder="ФИИТ-201"
+              placeholder="Начните вводить группу"
               aria-invalid={!!errors.group}
               aria-describedby="group-hint"
-              onChange={(e) => update("group", e.target.value)}
+              onFocus={() => setOpen(true)}
+              onClick={() => setOpen(true)}
+              onBlur={() => { setOpen(false); setActive(-1); }}
+              onChange={(e) => {
+                update("group", e.target.value);
+                setActive(-1);
+                setOpen(true);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Escape" && open) {
+                  e.stopPropagation();
+                  setOpen(false);
+                }
+                if (!matches.length) return;
+                if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+                  e.preventDefault();
+                  const index = e.key === "ArrowDown" ? (active + 1) % matches.length
+                    : active <= 0 ? matches.length - 1 : active - 1;
+                  setOpen(true);
+                  setActive(index);
+                  requestAnimationFrame(() => document.getElementById(`group-${index}`)?.scrollIntoView({ block: "nearest" }));
+                } else if (e.key === "Enter" && expanded) {
+                  e.preventDefault();
+                  chooseGroup(matches[active]?.groupName ?? exact?.groupName ?? matches[0].groupName);
+                }
+              }}
             />
-            {catalog && <datalist id="profile-groups">
-              {groups.map(({ groupName }) => <option key={groupName} value={groupName} />)}
-            </datalist>}
-            <small
-              id="group-hint"
-              className={errors.group ? "field-error" : "muted"}
-            >
-              {errors.group || "Так, как вас записывают в списках"}
+            <div id="profile-groups" role="listbox" aria-label="Группы" hidden={!expanded}>
+              {expanded && matches.map(({ groupName }, index) => (
+                <div key={groupName} id={`group-${index}`} role="option"
+                  aria-selected={index === active}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => chooseGroup(groupName)}>
+                  {groupName}
+                </div>
+              ))}
+            </div>
+            <small id="group-hint" aria-live="polite"
+              className={errors.group || groupError ? "field-error" : "muted"}>
+              {groupError || (catalog && !universityId ? "Сначала выберите учебное заведение"
+                : !groups ? "Загружаем группы…"
+                : !groups.length ? "Для этого вуза пока нет групп"
+                : errors.group || (query && !matches.length ? "Группа не найдена" : "Выберите свою группу из списка"))}
             </small>
-          </label>
+          </div>
         )}
         <div className="profile-notifications">
           <div className="notification-option">

@@ -1292,3 +1292,26 @@ textarea::placeholder {
 .icon-panel > .themed-icon {
   flex: 0 0 auto;
 }
+
+.profile-group {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.profile-group [role="listbox"] {
+  max-height: 144px;
+  overflow-y: auto;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-card);
+  border-radius: 12px;
+}
+.profile-group [role="option"] {
+  cursor: pointer;
+  padding: 12px 14px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+.profile-group [role="option"]:is(:hover, [aria-selected="true"]) {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-soft-text);
+}

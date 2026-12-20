@@ -8,6 +8,7 @@ export type Event = {
   title: string;
   dateLabel: string;
   group: string;
+  groupIds?: string[];
   teacher: string;
   organizer: string;
   location: string;

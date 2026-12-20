@@ -85,6 +85,9 @@ test("teacher creates event, invalid schedule blocked, manages slots", async ({
   await page.getByRole("button", { name: "Продолжить", exact: true }).click();
   await page.getByRole("button", { name: "Создать мероприятие" }).click();
   await page.getByLabel("Название", { exact: true }).fill("Защита проекта");
+  await page.getByLabel("Группы").fill("202");
+  await page.getByRole("button", { name: "ФТ-202", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Убрать группу ФТ-201" })).toBeVisible();
   await page.getByLabel("Аудитория или место").fill("Ауд. 314");
   await page.getByRole("button", { name: "Далее", exact: true }).click();
   await page.getByLabel("Конец", { exact: true }).fill("10:05");
@@ -104,6 +107,21 @@ test("teacher creates event, invalid schedule blocked, manages slots", async ({
   ).toBeVisible();
   const invitation = await page.getByLabel("Ссылка для студентов").inputValue();
   await page.getByRole("button", { name: "Открыть мероприятие" }).click();
+  const settings = page.getByRole("tab", { name: "Настройки" });
+  await settings.click();
+  await expect(page.getByRole("button", { name: "Убрать группу ФТ-202" })).toBeVisible();
+  await page.getByLabel("Название", { exact: true }).fill("Защита проекта 2");
+  await page.getByRole("button", { name: "Сохранить настройки" }).click();
+  await page.reload();
+  await settings.click();
+  await expect(page.getByRole("button", { name: "Убрать группу ФТ-202" })).toBeVisible();
+  await page.getByRole("button", { name: "Убрать группу ФТ-201" }).click();
+  await page.getByRole("button", { name: "ФТ-203", exact: true }).click();
+  await page.getByRole("button", { name: "Сохранить настройки" }).click();
+  await page.reload();
+  await settings.click();
+  await expect(page.getByRole("button", { name: "Убрать группу ФТ-201" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Убрать группу ФТ-203" })).toBeVisible();
   await page.getByRole("tab", { name: "Слоты", exact: true }).click();
   await expect(page.getByRole("button", { name: /Убрать слот/ })).toHaveCount(
     9,
@@ -172,6 +190,15 @@ test("onboarding validates fields, notifications and profile survive reload", as
   await page.getByLabel("Фамилия", { exact: true }).fill("Иванова");
   await page.getByLabel("Имя", { exact: true }).fill("Мария");
   await page.getByLabel("Учебное заведение", { exact: true }).fill("УрФУ");
+  const group = page.getByRole("combobox", { name: "Группа", exact: true });
+  await expect(group).toHaveValue("");
+  await group.fill("фиит");
+  await expect(page.getByText("Группа не найдена")).toBeVisible();
+  await group.fill("фт-20");
+  await expect(page.getByRole("option")).toHaveCount(3);
+  await group.fill("202");
+  await page.getByRole("option", { name: "ФТ-202" }).click();
+  await expect(group).toHaveValue("ФТ-202");
   await page.getByRole("switch").click();
   await expect(page.getByText(/Без уведомлений вы не получите/)).toBeVisible();
   await page.getByRole("button", { name: "Продолжить", exact: true }).click();
@@ -186,6 +213,7 @@ test("onboarding validates fields, notifications and profile survive reload", as
     "aria-checked",
     "false",
   );
+  await expect(group).toHaveValue("ФТ-202");
   await page.getByLabel("Имя", { exact: true }).fill("Мария Анна");
   await page.getByRole("button", { name: "Сохранить изменения" }).click();
   await expect(page.getByRole("status")).toHaveText("Изменения сохранены");

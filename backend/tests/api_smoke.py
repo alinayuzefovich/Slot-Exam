@@ -103,6 +103,22 @@ def main():
     assert created["cancelDeadlineHours"] == 12
     path = f'/events/{created["id"]}'
 
+    multi = {k: v for k, v in event.items() if k != "groupName"}
+    both = [str(key), str(other_group_id)]
+    multi["requestId"] = str(uuid4())
+    _, extra = request("POST", "/events?publish=true", 201, teacher, {**multi, "attachedGroups": both})
+    extra_path = f'/events/{extra["id"]}'
+    request("GET", extra_path, 200, outsider)
+    request("PATCH", extra_path, 204, teacher, {**multi, "title": "Новое название"})
+    assert request("GET", extra_path, 200, teacher)[1]["groupIds"] == both
+    request("PATCH", extra_path, 204, teacher, {**multi, "attachedGroups": [str(key)]})
+    request("GET", extra_path, 404, outsider)
+    request("PATCH", extra_path, 204, teacher, {**multi, "attachedGroups": both + both})
+    assert request("GET", extra_path, 200, outsider)[1]["groupIds"] == both
+    for invalid in ([], [str(uuid4())]):
+        request("PATCH", extra_path, 400, teacher, {**multi, "attachedGroups": invalid})
+    request("POST", f"{extra_path}/cancel", 204, teacher)
+
     request("GET", path, 404, outsider)
     request("POST", f"{path}/cancel", 404, outsider)
     settings = {key: value for key, value in event.items() if key != "slots"}

@@ -1,3 +1,5 @@
+import { GroupPicker } from "./GroupPicker";
+import { groupOptions, groupSelection } from "../../lib/groups";
 import type { OrganizerAction } from "../../api/liveData";
 import { nextDemoId, parseId, type EntityId } from "../../types/entityId.ts";
 import { useEffect, useState } from "react";
@@ -46,6 +48,7 @@ export function Creator({
               title: string;
               kind: EventKind;
               group: string;
+              groupIds?: string[];
               location: string;
               description: string;
               cancelDeadlineHours: number | null;
@@ -60,18 +63,24 @@ export function Creator({
       return null;
     }
   });
-  const [step, setStep] = useState(draft?.step ?? 1),
-    [error, setError] = useState("");
-  const [form, setForm] = useState(
-    draft?.form ?? {
+  const options = groupOptions(data);
+  const [form, setForm] = useState(() => {
+    const savedGroup = options.find((item) => item.groupName === (draft?.form.group ?? data.profile.group));
+    const ids = draft?.form.groupIds ?? (savedGroup ? [savedGroup.groupId] : []);
+    return {
       title: "",
       kind: "lab" as EventKind,
-      group: data.profile.group,
       location: "",
       description: "",
       cancelDeadlineHours: 12 as number | null,
-    },
-  );
+      ...draft?.form,
+      ...groupSelection(options, ids),
+    };
+  });
+  const groupsValid = form.groupIds.length > 0 &&
+    form.groupIds.every((id) => options.some((g) => g.groupId === id));
+  const [step, setStep] = useState(groupsValid ? draft?.step ?? 1 : 1),
+    [error, setError] = useState("");
   const [days, setDays] = useState<Day[]>(
     draft?.days ?? [
       {
@@ -124,12 +133,12 @@ export function Creator({
       return;
     }
     if (
-      ![form.title, form.group, form.location].every(
+      !groupsValid || ![form.title, form.location].every(
         (x) => typeof x === "string" && x.trim(),
       )
     ) {
       setStep(1);
-      setError("Заполните обязательные поля");
+      setError(groupsValid ? "Заполните обязательные поля" : "Выберите группы из списка вуза");
       return;
     }
     const id = nextDemoId(data.events);
@@ -201,10 +210,10 @@ export function Creator({
             e.preventDefault();
             if (
               !form.title.trim() ||
-              !form.group.trim() ||
+              !groupsValid ||
               !form.location.trim()
             ) {
-              setError("Заполните обязательные поля");
+              setError(groupsValid ? "Заполните обязательные поля" : "Выберите группы из списка вуза");
               return;
             }
             setError("");
@@ -244,15 +253,11 @@ export function Creator({
               ))}
             </div>
           </fieldset>
-          <label>
-            Группа
-            <input
-              required
-              placeholder="Например, ФИИТ-201"
-              value={form.group}
-              onChange={(e) => setForm({ ...form, group: e.target.value })}
-            />
-          </label>
+          <GroupPicker
+            options={options}
+            selected={form.groupIds}
+            onChange={(selection) => setForm({ ...form, ...selection })}
+          />
           <label>
             Аудитория или место
             <input

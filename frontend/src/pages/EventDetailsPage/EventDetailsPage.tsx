@@ -117,7 +117,7 @@ export function EventDetailsPage({
           <DetailRow icon={PersonIcon} label="Организатор">
             {event.organizer}
           </DetailRow>
-          <DetailRow icon={GroupIcon} label="Группа">
+          <DetailRow icon={GroupIcon} label={(event.groupIds?.length ?? 0) > 1 ? "Группы" : "Группа"}>
             {event.group}
           </DetailRow>
         </div>
