@@ -393,6 +393,10 @@ test("organizer filters records by day and occupied slots", async ({
   await ownerFixture(page);
   await page.goto("/#page=manage&event=1");
   await expect(page.locator(".record-group")).toHaveCount(7);
+  await expect(page.locator(".record-person").first()).toContainText("Иванов А. · ФТ-201");
+  await page.getByRole("tab", { name: "Слоты" }).click();
+  await expect(page.locator(".manage-slot").first()).toContainText("Иванов А. · ФТ-201");
+  await page.getByRole("tab", { name: "Записи" }).click();
   await page.getByText("Фильтры записей", { exact: true }).click();
   await page.getByLabel("День записей").selectOption({ label: "13 ноября" });
   await expect(page.locator(".record-group")).toHaveCount(2);
@@ -426,4 +430,30 @@ test("schedule previews and totals update for each day", async ({ page }) => {
   await expect(page.locator(".schedule-total")).toContainText(
     "Всего слотов: 18, мест: 63",
   );
+});
+
+test("student manages a booking directly from the event", async ({ page }) => {
+  await choose(page);
+  await page.getByRole("button", { name: "Записаться", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Вы записаны" })).toBeVisible();
+  const openEvent = async () => {
+    await page.goto("/#page=events");
+    await page.getByRole("button", { name: /Лабораторная Защита/ }).click();
+  };
+  await openEvent();
+  const booking = page.getByRole("region", { name: "Моя запись" });
+  await expect(booking).toContainText("10:20–10:35");
+  await booking.getByText("Перенести").click();
+  await page.getByRole("button", { name: /10:40–10:55/ }).click();
+  await page.getByRole("dialog").getByText("Перенести", { exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Вы записаны" })).toBeVisible();
+  await openEvent();
+  await expect(booking).toContainText("10:40–10:55");
+  await booking.getByText("Отменить").click();
+  await page.getByText("Не отменять").click();
+  await booking.getByText("Отменить").click();
+  await page.getByRole("button", { name: "Отменить запись", exact: true }).click();
+  await expect(page.getByText("Запись отменена, место освобождено")).toBeVisible();
+  await openEvent();
+  await expect(page.getByRole("button", { name: "Выбрать время" })).toBeVisible();
 });

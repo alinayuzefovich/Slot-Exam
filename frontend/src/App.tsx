@@ -25,6 +25,7 @@ import { Creator, Manage } from "./pages/Organizer/Organizer";
 import {
   book,
   cancel,
+  canModify,
   countedSlots,
   dataNow,
   restore,
@@ -296,6 +297,21 @@ export default function App({ telegram }: { telegram: TelegramContext }) {
   const owner = data.profile.role === "teacher" && data.profile.verified;
   const rootPage = !mustFillProfile && ["events", "bookings", "organizer", "profile"].includes(route.page);
   const showOnboarding = mustFillProfile || route.page === "onboarding";
+  const myBooking = active.find((b) => b.slotId === mySlot?.id);
+  const details = event && (
+    <EventDetailsPage
+      event={event}
+      slots={eventSlots}
+      bookedSlot={mySlot}
+      now={api ? dataNow(data) : undefined}
+      onBack={back}
+      onChooseTime={() => navigate({ page: "slots", eventId: event.id })}
+      bookingActions={myBooking && canModify(data, myBooking) ? {
+        move: () => navigate({ page: "slots", eventId: event.id, bookingId: myBooking.id }),
+        cancel: () => navigate({ page: "cancel", eventId: event.id, bookingId: myBooking.id }),
+      } : undefined}
+    />
+  );
   let body;
   if (
     !mustFillProfile && [
@@ -447,16 +463,7 @@ export default function App({ telegram }: { telegram: TelegramContext }) {
         </section>
       );
   else if (route.page === "details" && event)
-    body = (
-      <EventDetailsPage
-        event={event}
-        slots={eventSlots}
-        bookedSlot={mySlot}
-        now={api ? dataNow(data) : undefined}
-        onBack={back}
-        onChooseTime={() => navigate({ page: "slots", eventId: event.id })}
-      />
-    );
+    body = details;
   else if (route.page === "conflict" && event)
     body = (
       <section className="conflict-page">
@@ -554,7 +561,10 @@ export default function App({ telegram }: { telegram: TelegramContext }) {
       />
     );
   else if (route.page === "bookings" || route.page === "cancel") {
-    const cancelledBooking = data.bookings.find(
+    const closeCancellation = () => navigate(event
+      ? { page: "details", eventId: event.id }
+      : { page: "bookings" }, true);
+    const cancelledBooking = myBookings.find(
       (b) => b.id === route.bookingId,
     );
     const cancelledSlot = data.slots.find(
@@ -565,7 +575,7 @@ export default function App({ telegram }: { telegram: TelegramContext }) {
     );
     body = (
       <>
-        <MyBookings
+        {details ?? <MyBookings
           data={data}
           message={notice}
           onEvents={back}
@@ -573,12 +583,12 @@ export default function App({ telegram }: { telegram: TelegramContext }) {
             navigate({ page: "slots", eventId, bookingId })
           }
           onCancel={(bookingId) => navigate({ page: "cancel", bookingId })}
-        />
-        {route.page === "cancel" && (
+        />}
+        {route.page === "cancel" && cancelledBooking && (
           <Modal
             className="action-dialog"
             title="Отменить запись?"
-            onClose={() => navigate({ page: "bookings" }, true)}
+            onClose={closeCancellation}
           >
             {cancelledSlot && (
               <p className="muted">
@@ -599,7 +609,7 @@ export default function App({ telegram }: { telegram: TelegramContext }) {
                 try {
                   if (api) await mutate((api) => api.cancel(route.bookingId!));
                   else save(cancel(storageError ? data : loadData(), route.bookingId));
-                  navigate({ page: "bookings" }, true);
+                  navigate({ page: event ? "events" : "bookings" }, true);
                   setNotice("Запись отменена, место освобождено");
                 } catch (e) {
                   setError((e as Error).message);
@@ -611,7 +621,7 @@ export default function App({ telegram }: { telegram: TelegramContext }) {
             {error && <p role="alert">{error}</p>}
             <button
               className="secondary-button neutral-button"
-              onClick={() => navigate({ page: "bookings" }, true)}
+              onClick={closeCancellation}
             >
               Не отменять
             </button>
