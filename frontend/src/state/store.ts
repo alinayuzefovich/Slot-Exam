@@ -7,6 +7,7 @@ export type Booking = {
   id: EntityId;
   slotId: EntityId;
   name: string;
+  group?: string;
   mine: boolean;
   status: "active" | "cancelled";
   cancelledReason?: string;
@@ -51,6 +52,7 @@ export function seed(): Data {
     Array.from({ length: s.booked }, (_, n) => ({
       id: Number(s.id) * 100 + n,
       slotId: s.id,
+      group: n % 2 ? "ФТ-202" : "ФТ-201",
       name: ["Иванов А.", "Петрова М.", "Сидоров К."][n % 3],
       mine: false,
       status: "active" as const,
@@ -187,6 +189,7 @@ export function book(d: Data, slotId: EntityId, movingId?: EntityId): Data {
         {
           id: nextDemoId(d.bookings),
           slotId,
+          group: d.profile.group,
           name: d.profile.fullName || "Вы",
           mine: true,
           status: "active" as const,

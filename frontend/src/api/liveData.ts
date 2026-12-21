@@ -101,12 +101,14 @@ export async function loadLiveData(api: Api, signal?: AbortSignal): Promise<Data
   for (const record of groups.flatMap((group) => group.participants)) {
     bookings.set(record.id, {
       id: record.id, slotId: record.slotId, name: record.participantName ?? "Студент",
+      group: record.participantGroup ?? undefined,
       mine: false, status: record.status === "Active" ? "active" : "cancelled",
     });
   }
   for (const record of mine) {
     bookings.set(record.id, {
       id: record.id, slotId: record.slotId, name: user.fullName ?? "Вы",
+      group: user.groupName ?? undefined,
       mine: true, status: record.status === "Active" ? "active" : "cancelled",
     });
   }

@@ -72,3 +72,21 @@ button.choose {
   border-radius: 12px;
   font-weight: 700;
 }
+
+.bookingTime {
+  margin: 6px 0 12px;
+  font-size: 15px;
+  line-height: 22px;
+  overflow-wrap: anywhere;
+}
+
+.bookingActions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.bookingActions button {
+  margin: 0;
+  padding-inline: 6px;
+}
