@@ -48,7 +48,7 @@ public class GetBookingsByEventService: IReturnService<GetBookingsByEventQuery, 
                     groupNames[user.GroupId] = groupName;
                 }
                 result.Add(new BookingDto(booking.Id, query.eventId, slot.Id, booking.Status,
-                    slot.StartTime, slot.EndTime, user?.GetFullName(), groupName));
+                    slot.StartTime, slot.EndTime, booking.CommentText, user?.GetFullName(), groupName));
             }
         }
 
