@@ -37,6 +37,7 @@ public class RescheduleBookingService: IReturnService<RescheduleBookingCommand, 
 
         var oldSlot = await _slots.GetByIdAsync(oldBooking.SlotId, ct);
         var newSlot = await _slots.GetByIdAsync(command.newSlotId, ct);
+
         if (newSlot is null || oldSlot?.StudyEventId != newSlot.StudyEventId || oldSlot.Id == newSlot.Id)
             throw new ArgumentException("Выберите другое время этого мероприятия");
 

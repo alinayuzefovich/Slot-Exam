@@ -37,7 +37,7 @@ public class GetBookingsByEventService: IReturnService<GetBookingsByEventQuery, 
             foreach (var booking in bookings)
             {
                 var user = await _users.GetByIdAsync(booking.OwnerId, ct);
-                result.Add(new BookingDto(booking.Id, query.eventId, slot.Id, booking.Status, slot.StartTime, slot.EndTime, user?.GetFullName()));
+                result.Add(new BookingDto(booking.Id, query.eventId, slot.Id, booking.Status, slot.StartTime, slot.EndTime, booking.CommentText, user?.GetFullName()));
             }
         }
 

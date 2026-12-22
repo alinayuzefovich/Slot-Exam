@@ -43,7 +43,8 @@ public class GetUserBookingsService: IReturnService<GetUserBookingsQuery, IEnume
                 booking.SlotId,
                 booking.Status,
                 slot.StartTime,
-                slot.EndTime
+                slot.EndTime,
+                booking.CommentText
                 ));
         }
 

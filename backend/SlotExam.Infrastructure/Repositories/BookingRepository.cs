@@ -31,6 +31,11 @@ public class BookingRepository : IBookingRepository
         await _db.SaveChangesAsync(ct);
     }
 
+    public async Task UpdateAsync(Booking entity, CancellationToken ct)
+    {
+        await _db.SaveChangesAsync(ct);
+    }
+
     public async Task DeleteAsync(Booking entity, CancellationToken ct)
     {
         _db.Bookings.Remove(entity);
