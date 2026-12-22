@@ -21,6 +21,7 @@ type Props = {
   event: Event;
   slots: Slot[];
   bookedSlot?: Slot;
+  bookingActions?: { move: () => void; cancel: () => void };
   now?: number;
   onBack: () => void;
   onChooseTime: () => void;
@@ -50,6 +51,7 @@ export function EventDetailsPage({
   event,
   slots,
   bookedSlot,
+  bookingActions,
   now,
   onBack,
   onChooseTime,
@@ -85,6 +87,23 @@ export function EventDetailsPage({
           </span>
         </div>
 
+        {bookedSlot && (
+          <section className={styles.card} aria-label="Моя запись">
+            <h2 className={styles.sectionTitle}>Моя запись</h2>
+            <p className={styles.bookingTime}>
+              {formatDate(bookedSlot.startAt)}, {formatTimeRange(bookedSlot.startAt, bookedSlot.endAt)}
+              <br />{slotLocation(bookedSlot, event)}
+            </p>
+            {bookingActions ? (
+              <div className={styles.bookingActions}>
+                <button className="secondary-button" onClick={bookingActions.move}>Перенести</button>
+                <button className="danger-button" onClick={bookingActions.cancel}>Отменить</button>
+              </div>
+            ) : (
+              <small className="muted">Перенос и отмена недоступны. Свяжитесь с преподавателем.</small>
+            )}
+          </section>
+        )}
         <h2 className={styles.sectionTitle}>Когда и где</h2>
         <div className={`${styles.card} ${styles.rows}`}>
           <DetailRow icon={CalendarIcon} label="Дата и время приёма">

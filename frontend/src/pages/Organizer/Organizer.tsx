@@ -11,6 +11,7 @@ import {
   cancel,
   deleteSlot,
   cancelEvent,
+  type Booking,
   type Data,
   type Day,
 } from "../../state/store";
@@ -23,6 +24,10 @@ import type { Event, EventKind } from "../../types/event";
 import { formatDate, formatTimeRange } from "../../lib/formatDateTime";
 import { EventKindTag } from "../../components/EventKindTag/EventKindTag";
 import { Modal } from "../../components/Modal/Modal";
+function participantLabel(booking: Booking) {
+  return booking.group ? `${booking.name} · ${booking.group}` : booking.name;
+}
+
 export function Creator({
   data,
   onSave,
@@ -721,7 +726,7 @@ export function Manage({
                     <div className="surface record-people">
                       {participants(s.id).map((b) => (
                         <div className="row between record-person" key={b.id}>
-                          <span>{b.name}</span>
+                          <span>{participantLabel(b)}</span>
                           <button
                             className="small-danger"
                             onClick={() =>
@@ -750,7 +755,7 @@ export function Manage({
                           (s) =>
                             `${formatDate(s.startAt)} ${formatTimeRange(s.startAt, s.endAt)} · ${slotLocation(s, event)}: ${
                               participants(s.id)
-                                .map((b) => b.name)
+                                .map(participantLabel)
                                 .join(", ") || "Свободно"
                             }`,
                         )
@@ -775,6 +780,9 @@ export function Manage({
                         <strong>{formatTimeRange(s.startAt, s.endAt)}</strong>
                         <p>{formatDate(s.startAt)}</p>
                         <p>{slotLocation(s, event)}</p>
+                        {participants(s.id).map((b) => (
+                          <p key={b.id}>{participantLabel(b)}</p>
+                        ))}
                         {event.status !== "cancelled" && Date.parse(s.startAt) > dataNow(data) && (
                           <button type="button" className="link-button"
                             aria-label={`Изменить аудиторию слота ${formatTimeRange(s.startAt, s.endAt)}`}
@@ -873,7 +881,7 @@ export function Manage({
           {target.kind === "booking" && (
             <>
               <p>
-                {targetBooking?.name},{" "}
+                {targetBooking && participantLabel(targetBooking)},{" "}
                 {targetSlot &&
                   formatTimeRange(targetSlot.startAt, targetSlot.endAt)}
               </p>
@@ -892,7 +900,7 @@ export function Manage({
                     <span>На слоте записаны: </span>
                     <strong>
                       {participants(targetSlot.id)
-                        .map((b) => b.name)
+                        .map(participantLabel)
                         .join(", ")}
                     </strong>
                     . Их записи будут отменены.

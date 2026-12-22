@@ -157,6 +157,8 @@ def main():
     request("POST", f"{third}/book", 409, winner)
     request("POST", f"{second}/book", 201, other)
     request("POST", f"{booking}/reschedule", 409, winner, {"newSlotId": slots[1]["slotId"]})
+    records = request("GET", f"{path}/bookings", 200, teacher)[1]
+    assert len(records) == 2 and all(b["participantGroup"] == other_group for b in records)
     mine = request("GET", "/me/bookings", 200, winner)[1]
     assert len(mine) == 1 and mine[0]["status"] == "Active" and mine[0]["slotId"] == slots[0]["slotId"]
     request("POST", f"{booking}/reschedule", 200, winner, {"newSlotId": slots[2]["slotId"]})

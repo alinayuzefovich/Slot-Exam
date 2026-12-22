@@ -118,6 +118,7 @@ type BookingDto = {
   slotId: string;
   status: "Active" | "Cancelled";
   participantName?: string;
+  participantGroup?: string | null;
 };
 
 type SlotRequest = {
