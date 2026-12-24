@@ -40,6 +40,7 @@ builder.Services.AddScoped<AuthTelegramUserCommandService>();
 builder.Services.AddScoped<EditProfileCommandService>();
 builder.Services.AddScoped<BookSlotCommandService>();
 builder.Services.AddScoped<DeleteBookingService>();
+builder.Services.AddScoped<AddCommentToBookingService>();
 builder.Services.AddScoped<DeleteSlotService>();
 builder.Services.AddScoped<GetUserEventsService>();
 builder.Services.AddScoped<GetFullEventInfoService>();

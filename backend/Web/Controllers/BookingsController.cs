@@ -7,6 +7,7 @@ using SlotExam.Application; // DeleteBookingCommand
 namespace Web.Controllers;
 
 public record RescheduleRequest(Guid NewSlotId);
+public record UpdateCommentRequest(string Text);
 
 [ApiController]
 [Route("api/bookings")]
@@ -16,15 +17,28 @@ public class BookingsController : ControllerBase
     private readonly IBookingRepository _bookings;
     private readonly DeleteBookingService _delete;
     private readonly RescheduleBookingService _reschedule;
-
-    public BookingsController(DeleteBookingService delete, RescheduleBookingService reschedule, EventAccess access, IBookingRepository bookings)
+    private readonly AddCommentToBookingService _comment;
+    
+    public BookingsController(DeleteBookingService delete, RescheduleBookingService reschedule,
+        EventAccess access, IBookingRepository bookings, AddCommentToBookingService comment)
     {
         _access = access;
         _bookings = bookings;
         _delete = delete;
         _reschedule = reschedule;
+        _comment = comment;
     }
-
+    
+    // PATCH: api/bookings/{id}/comment
+    [HttpPatch("{id:guid}/comment")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> ChangeComment(Guid id, [FromBody] UpdateCommentRequest request, CancellationToken ct)
+        => await ChangeBooking(id, allowOrganizer: false, async _ =>
+        {
+            await _comment.HandleAsync(new AddCommentToBookingCommand(id, request.Text ?? string.Empty), ct);
+            return NoContent();
+        }, ct);
+    
     // DELETE: api/bookings/{id}
     [HttpDelete("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
