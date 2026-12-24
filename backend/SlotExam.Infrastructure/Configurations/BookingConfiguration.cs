@@ -15,11 +15,16 @@ public class BookingConfiguration : IEntityTypeConfiguration<Booking>
 
         builder.Property(b => b.SlotId).IsRequired();
         builder.Property(b => b.OwnerId).IsRequired();
-
+    
         builder.Property(b => b.Status)
             .HasConversion<string>()
             .HasMaxLength(20);
-
+        
+        builder.Property(b => b.CommentText)
+            .HasColumnName("comment_text")
+            .IsRequired()
+            .HasMaxLength(200);
+        
         builder.HasIndex(b => b.SlotId);
         builder.HasIndex(b => b.OwnerId);
 
